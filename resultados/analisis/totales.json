@@ -1,0 +1,53 @@
+{
+  "noinit": 161671,
+  "O1": 191846,
+  "O2": 158212,
+  "O3": 157030,
+  "Z0": 117951,
+  "ZE": 114156,
+  "ZX": 116068,
+  "ALL": 112250,
+  "Z0_vs_O3_pct": -24.89,
+  "ZE_vs_O3_pct": -27.3,
+  "ZX_vs_O3_pct": -26.09,
+  "ALL_vs_O3_pct": -28.52,
+  "noinit_vs_O3_pct": 2.96,
+  "O1_vs_O3_pct": 22.17,
+  "O2_vs_O3_pct": 0.75,
+  "Z0_WTL_O3": [
+    148,
+    143,
+    82
+  ],
+  "ZE_WTL_O3": [
+    173,
+    175,
+    25
+  ],
+  "ZX_WTL_O3": [
+    174,
+    118,
+    81
+  ],
+  "ALL_WTL_O3": [
+    205,
+    144,
+    24
+  ],
+  "ALL_better_than_ZE": 66,
+  "ALL_gain_over_ZE_pct": 1.67,
+  "losses_Z0_families": {
+    "qpeinexact": 18,
+    "qft": 17,
+    "qpeexact": 17,
+    "qftentangled": 16,
+    "random": 8,
+    "ae": 6
+  },
+  "losses_ZE_families": {
+    "qpeinexact": 11,
+    "qpeexact": 7,
+    "ae": 6,
+    "random": 1
+  }
+}

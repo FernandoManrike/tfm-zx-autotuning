@@ -1,0 +1,9 @@
+circuit,options,rows,compared,different,failed_in_one_or_both,zx_and_refs_identical
+qpeexact_indep_qiskit_15,Z,186,186,0,0,False
+qpeinexact_indep_qiskit_15,Z,186,186,0,0,True
+portfoliovqe_indep_qiskit_13,Z,186,186,1,0,True
+realamprandom_indep_qiskit_13,Z,186,186,3,0,True
+su2random_indep_qiskit_13,Z,186,186,1,0,True
+twolocalrandom_indep_qiskit_13,Z,186,186,3,0,True
+ae_indep_qiskit_16,Z,186,186,0,0,True
+qftentangled_indep_qiskit_15,Z,186,186,0,0,True

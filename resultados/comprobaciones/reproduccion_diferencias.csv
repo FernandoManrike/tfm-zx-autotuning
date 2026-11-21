@@ -1,0 +1,10 @@
+circuit,where,field,stored,new
+qpeexact_indep_qiskit_15,zx.Z1,equivalence,no_information,equivalent_up_to_global_phase
+portfoliovqe_indep_qiskit_13,Z2/53,final_depth,861,863
+realamprandom_indep_qiskit_13,Z1/46,final_depth,868,867
+realamprandom_indep_qiskit_13,Z2/50,final_depth,571,572
+realamprandom_indep_qiskit_13,Z2/53,final_depth,781,779
+su2random_indep_qiskit_13,Z2/53,final_depth,789,786
+twolocalrandom_indep_qiskit_13,Z1/46,final_depth,868,867
+twolocalrandom_indep_qiskit_13,Z2/50,final_depth,571,572
+twolocalrandom_indep_qiskit_13,Z2/53,final_depth,781,779

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Si usa este código o estos datos, cite el trabajo así."
+title: "tfm-zx-autotuning: código y datos para la selección automática de optimizaciones ZX en hardware cuántico con conectividad restringida"
+type: software
+version: 1.0.0
+date-released: 2026-11-20
+license: MIT
+authors:
+  - family-names: "Manrique Ochoa"
+    given-names: "Fernando"
+repository-code: "https://github.com/FernandoManrike/tfm-zx-autotuning"
+url: "https://github.com/FernandoManrike/tfm-zx-autotuning"

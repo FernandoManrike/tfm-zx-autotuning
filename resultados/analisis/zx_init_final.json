@@ -1,0 +1,30 @@
+{
+  "Z1": {
+    "final_mejor": 24,
+    "final_mejor_init_peor_o_igual": 17,
+    "init_mejor": 19,
+    "init_mejor_final_no": 12
+  },
+  "Z2": {
+    "final_mejor": 60,
+    "final_mejor_init_peor_o_igual": 38,
+    "init_mejor": 41,
+    "init_mejor_final_no": 19
+  },
+  "Z0_vs_noinit_mejora_circ": 177,
+  "Z0_vs_noinit_media": 0.163142058835093,
+  "O1_vs_noinit_media": -0.18124103197274574,
+  "O2_vs_noinit_media": 0.02859108650339179,
+  "O3_vs_noinit_media": 0.03552376923838993,
+  "all_vs_noinit_media": 0.1857655612028117,
+  "Z1_noclifford": {
+    "menor": 126,
+    "mayor": 0,
+    "igual": 196
+  },
+  "Z2_noclifford": {
+    "menor": 117,
+    "mayor": 0,
+    "igual": 208
+  }
+}

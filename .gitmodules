@@ -1,0 +1,3 @@
+[submodule "external/malkowski"]
+	path = external/malkowski
+	url = https://github.com/poplrandomauthor/popl-quantum-transpiler-autotuning.git

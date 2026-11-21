@@ -1,0 +1,95 @@
+{
+  "circuits": 373,
+  "families": 29,
+  "qubits_min": 2,
+  "qubits_max": 20,
+  "baseline_cx_max": 1680,
+  "zx_not_applicable": [
+    "vqe_indep_qiskit_11"
+  ],
+  "compilations": 69254,
+  "failed": 3160,
+  "failed_pct": 4.562913333525861,
+  "failed_by_error": {
+    "timeout": 3160
+  },
+  "failed_by_option": {
+    "Z1": 1650,
+    "Z2": 1127,
+    "Z0": 383
+  },
+  "compilations_by_option": {
+    "Z0": 23126,
+    "Z1": 23064,
+    "Z2": 23064
+  },
+  "failed_by_family": {
+    "qnn": 511,
+    "random": 501,
+    "qwalk-v-chain": 397,
+    "portfolioqaoa": 315,
+    "pricingput": 185,
+    "pricingcall": 170,
+    "realamprandom": 151,
+    "twolocalrandom": 151,
+    "grover-noancilla": 148,
+    "grover-v-chain": 127,
+    "su2random": 92,
+    "qpeinexact": 81,
+    "ae": 71,
+    "qwalk-noancilla": 71,
+    "qft": 69,
+    "qftentangled": 60,
+    "qpeexact": 52,
+    "qaoa": 4,
+    "routing": 4
+  },
+  "references_all_ok": true,
+  "elide_changed_circuits": 88,
+  "elide_changed_families": [
+    "qft",
+    "qftentangled",
+    "qpeexact",
+    "qpeinexact",
+    "random"
+  ],
+  "elide_compilations": 16368,
+  "elide_failed": 710,
+  "elide_failed_pct": 4.337732160312806,
+  "elide_total_hours": 19.07229521700473,
+  "config_sec_median": {
+    "Z0": 0.13906716500002858,
+    "Z1": 0.35221954750011264,
+    "Z2": 0.23997515400060365
+  },
+  "config_sec_mean": {
+    "Z0": 0.9546979364541756,
+    "Z1": 2.0618969454054796,
+    "Z2": 1.9881884906256324
+  },
+  "zx_sec_max": {
+    "Z1": 95.32853205200809,
+    "Z2": 60.00636071400368
+  },
+  "total_hours": 58.51695554185057,
+  "verification": {
+    "checks": 744,
+    "proven": 647,
+    "proven_under_0_1_s_pct": 80.06182380216383,
+    "proven_median_s": 0.03211125000007087,
+    "over_60_s": 63,
+    "max_s": 290.99884634799673
+  },
+  "h1": {
+    "init_constant_final_varies": 152,
+    "variational_rho_n": 51,
+    "variational_rho_min": 0.9766504768063925,
+    "rest_rho_n": 39,
+    "rest_rho_median": 0.15626960866748033,
+    "best_changes_pct": 3.508771929824561,
+    "loss_zero": 159,
+    "loss_over_25pct": 10,
+    "loss_max_pct": 71.68458781362006,
+    "loss_max_circuit": "portfoliovqe_indep_qiskit_3"
+  }
+}

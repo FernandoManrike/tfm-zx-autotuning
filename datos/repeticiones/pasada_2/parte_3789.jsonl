@@ -1,0 +1,8 @@
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 4, "wall": 30.445237546999124}
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 7, "wall": 31.057117226002447}
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 23, "wall": 31.161121794997598}
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 24, "wall": 31.023999296998227}
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 25, "wall": 31.166370680999535}
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 26, "wall": 31.000252919999184}
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 27, "wall": 31.163872367000295}
+{"ok": false, "error": "timeout", "circuit": "grover-v-chain_indep_qiskit_9", "zx": "Z2", "config": 28, "wall": 31.082965842000704}

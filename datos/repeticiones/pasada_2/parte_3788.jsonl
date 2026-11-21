@@ -1,0 +1,9 @@
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 3, "wall": 30.21419468199747}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 6, "wall": 30.779965587000333}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 12, "wall": 30.794727902997693}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 18, "wall": 30.88378315400041}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 30, "wall": 30.860943417999806}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 33, "wall": 30.777302200000122}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 34, "wall": 30.848348947998602}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 37, "wall": 30.702364075998048}
+{"ok": false, "error": "timeout", "circuit": "qwalk-v-chain_indep_qiskit_17", "zx": "Z1", "config": 53, "wall": 30.606095105998975}
