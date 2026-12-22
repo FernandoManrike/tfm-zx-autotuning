@@ -15,11 +15,11 @@ Generado por `scripts/09_cifras_memoria.py` a partir de `resultados/`. Cada cifr
 - Circuitos excluidos (más de 2000 CNOT de referencia): 17
 - Excluidos por familia: {'qwalk-noancilla': 7, 'grover-v-chain': 4, 'grover-noancilla': 4, 'shor_15_4': 1, 'shor_9_4': 1}
 - CNOT de referencia de los excluidos: 2 022 a 147 030
-- Circuitos del conjunto de prueba: 78
-- Circuitos restantes (entrenamiento, con los triviales): 295
+- Circuitos del conjunto de prueba: 77
+- Circuitos restantes (entrenamiento, con los triviales): 296
 - Circuitos procesados en el primer equipo (CNOT de referencia máximo) y en el segundo: 269 (hasta 231) y 104
-- Circuitos de entrenamiento (sin los triviales): 293
-- Circuitos triviales excluidos (referencia sin CNOT): 2
+- Circuitos de entrenamiento (sin los triviales): 272
+- Circuitos triviales excluidos (referencia sin CNOT): 1
 - Variables de entrada (todas): 99
 - Variables por modelo: {'Modelo original': 90, 'Modelo Qiskit': 90, 'Modelo Qiskit + Elide': 91, 'Modelo completo': 99}
 
@@ -50,7 +50,7 @@ Generado por `scripts/09_cifras_memoria.py` a partir de `resultados/`. Cada cifr
 - Circuitos del conjunto de prueba original evaluados: 78
 - Coincidencias: referencia / mejor configuración / configuración del modelo: 78 / 78 / 78
 
-## Capítulo 4. Fiabilidad de la etapa ZX (Tabla 4.1)
+## Capítulo 4. Fiabilidad de la etapa ZX (Tabla 4.2)
 
 
 | Resultado | Z1 | Z2 |
@@ -118,20 +118,21 @@ Generado por `scripts/09_cifras_memoria.py` a partir de `resultados/`. Cada cifr
 - dj_indep_qiskit_8: CNOT del circuito de entrada con Z0 y tras la extracción de Z1: 7 y 13
 - dj_indep_qiskit_8: mejor CNOT final con Z0 y con Z1: 14 y 10
 
-## Capítulo 4. ElidePermutations y margen frente a Qiskit (Tabla 4.2)
+## Capítulo 4. ElidePermutations y margen frente a Qiskit (Tabla 4.3)
 
 
-| Método | CNOT totales | Dif. nivel 3 | V / E / D |
-|---|---|---|---|
-| Nivel 1 de Qiskit | 191 846 | +22,2 % | -- |
-| Nivel 2 de Qiskit | 158 212 | +0,8 % | -- |
-| Nivel 3 de Qiskit | 157 030 | -- | -- |
-| Sin optimización en la etapa init | 161 671 | +3,0 % | -- |
-| Oráculo Z0 (62 opciones) | 117 951 | −24,9 % | 148 / 143 / 82 |
-| Oráculo Z0 + Z1 + Z2 (186 opciones) | 116 068 | −26,1 % | 174 / 118 / 81 |
-| Oráculo Z0 + E0 (124 opciones) | 114 156 | −27,3 % | 173 / 175 / 25 |
-| Oráculo completo (372 opciones) | 112 250 | −28,5 % | 205 / 144 / 24 |
+| Método | CNOT totales | Dif. nivel 3 | Mediana por circuito | Sin variacionales | Dif. | V / E / D |
+|---|---|---|---|---|---|---|
+| Nivel 1 de Qiskit | 191 846 | +22,2 % | +18,6 % | 141 854 | +22,3 % | -- |
+| Nivel 2 de Qiskit | 158 212 | +0,8 % | +0,0 % | 116 311 | +0,3 % | -- |
+| Nivel 3 de Qiskit | 157 030 | -- | -- | 115 996 | -- | -- |
+| Sin optimización en la etapa init | 161 671 | +3,0 % | +0,0 % | 120 637 | +4,0 % | -- |
+| Oráculo Z0 (62 opciones) | 117 951 | −24,9 % | +0,0 % | 116 241 | +0,2 % | 148 / 143 / 82 |
+| Oráculo Z0 + Z1 + Z2 (186 opciones) | 116 068 | −26,1 % | +0,0 % | 114 358 | −1,4 % | 174 / 118 / 81 |
+| Oráculo Z0 + E0 (124 opciones) | 114 156 | −27,3 % | +0,0 % | 112 446 | −3,1 % | 173 / 175 / 25 |
+| Oráculo completo (372 opciones) | 112 250 | −28,5 % | −2,7 % | 110 540 | −4,7 % | 205 / 144 / 24 |
 
+- Circuitos sin las familias variacionales: 316
 - Derrotas del oráculo Z0 frente al nivel 3 en familias con QFT: 74
 - Derrotas del oráculo Z0 en otras familias: {'random': 8}
 - qft_indep_qiskit_8: oráculo Z0, oráculo Z0+E0 y nivel 3: 125, 81 y 81
@@ -142,128 +143,195 @@ Generado por `scripts/09_cifras_memoria.py` a partir de `resultados/`. Cada cifr
 - Circuitos en los que las opciones ZX mejoran el espacio con ElidePermutations: 66
 - Familias variacionales de ángulos aleatorios: media del oráculo Z0 y del nivel 3: 30,0 y 719,9
 
-## Capítulo 4. Modelos de ordenación, semilla 42 (Tabla 4.3)
+## Capítulo 4. Modelos de ordenación y líneas base, semilla 42 (Tabla 4.4)
 
+- Circuitos de los modelos / de prueba / de entrenamiento: 349 / 77 / 272
+- Circuitos duplicados retirados / de ellos del conjunto de prueba: 23 / 1
+- Circuitos tras retirar los duplicados / fuera del conjunto de prueba: 350 / 273
+- Opción fija Z0: opción elegida en entrenamiento y circuitos de prueba en los que no terminó: Z0 con la configuración 24; 0
+- Opción fija Z0: opciones elegidas en la validación dejando una familia fuera: {'Z0/24': 26, 'Z0/1': 1, 'Z0/41': 1, 'Z0/21': 1}; circuitos en los que no terminó: 0
+- Opción fija Z0 + E0: opción elegida en entrenamiento y circuitos de prueba en los que no terminó: E0 con la configuración 21; 0
+- Opción fija Z0 + E0: opciones elegidas en la validación dejando una familia fuera: {'E0/41': 26, 'E0/1': 1, 'E0/21': 1, 'E0/24': 1}; circuitos en los que no terminó: 0
 
-| Método | CNOT | Dif. nivel 3 | V / E / D | p | Exactitud | Pérdida |
-|---|---|---|---|---|---|---|
-| Nivel 1 de Qiskit | 45 951 | +20,7 % | -- | -- | -- | -- |
-| Nivel 2 de Qiskit | 37 850 | −0,6 % | -- | -- | -- | -- |
-| Nivel 3 de Qiskit | 38 084 | -- | -- | -- | -- | -- |
-| Modelo original | 33 769 | −11,3 % | 14 / 36 / 28 | 0,068 | 60,3 % | 6,3 % |
-| Modelo Qiskit | 31 394 | −17,6 % | 22 / 29 / 27 | 0,944 | 76,9 % | 2,5 % |
-| Modelo Qiskit + Elide | 30 238 | −20,6 % | 26 / 36 / 16 | 0,007 | 78,2 % | 2,1 % |
-| Modelo completo | 30 207 | −20,7 % | 29 / 32 / 17 | 0,005 | 65,4 % | 2,7 % |
-| Oráculo completo | 29 488 | −22,6 % | -- | -- | -- | -- |
+| Método | CNOT | Dif. nivel 3 | Mediana por circuito | Sin variacionales | V / E / D | p | Sin variacionales V/E/D y p | Exactitud | Pérdida |
+|---|---|---|---|---|---|---|---|---|---|
+| Nivel 1 de Qiskit | 43 403 | +20,7 % | -- | 36 760 frente a 30 479 (+20,6 %) | -- | -- | -- | -- | -- |
+| Nivel 2 de Qiskit | 35 774 | −0,5 % | -- | 30 305 frente a 30 479 (−0,6 %) | -- | -- | -- | -- | -- |
+| Nivel 3 de Qiskit | 35 969 | -- | -- | 30 479 frente a 30 479 | -- | -- | -- | -- | -- |
+| Opción fija Z0 | 32 135 | −10,7 % | +0,0 % | 31 937 frente a 30 479 (+4,8 %) | 14 / 34 / 29 | 0,128 | 8 / 34 / 29; p = < 0,001 | 55,8 % | 4,4 % |
+| Opción fija Z0 + E0 | 30 880 | −14,1 % | +0,0 % | 30 682 frente a 30 479 (+0,7 %) | 16 / 46 / 15 | 0,277 | 10 / 46 / 15; p = 0,572 | 64,9 % | 3,6 % |
+| Modelo original | 32 457 | −9,8 % | +0,0 % | 32 259 frente a 30 479 (+5,8 %) | 15 / 36 / 26 | 0,166 | 9 / 36 / 26; p = 0,001 | 63,6 % | 3,8 % |
+| Modelo Qiskit | 31 081 | −13,6 % | +0,0 % | 30 883 frente a 30 479 (+1,3 %) | 21 / 30 / 26 | 0,886 | 15 / 30 / 26; p = 0,190 | 79,2 % | 2,2 % |
+| Modelo Qiskit + Elide | 30 095 | −16,3 % | +0,0 % | 29 897 frente a 30 479 (−1,9 %) | 25 / 40 / 12 | 0,002 | 19 / 40 / 12; p = 0,033 | 79,2 % | 1,9 % |
+| Modelo completo | 30 203 | −16,0 % | +0,0 % | 30 005 frente a 30 479 (−1,6 %) | 27 / 37 / 13 | 0,011 | 21 / 37 / 13; p = 0,144 | 64,9 % | 34,5 % |
+| Oráculo completo | 29 431 | −18,2 % | -- | 29 233 (−4,1 %) | -- | -- | -- | -- | -- |
 
+- Circuitos de prueba sin las familias variacionales: 71
+- Circuitos de la validación dejando una familia fuera sin las familias variacionales: 311
+- Modelo original: circuito con mayor pérdida relativa y pérdida media sin él: graphstate_indep_qiskit_19 (37 %); 3,3 %
+- Modelo Qiskit: circuito con mayor pérdida relativa y pérdida media sin él: graphstate_indep_qiskit_19 (37 %); 1,7 %
+- Modelo Qiskit + Elide: circuito con mayor pérdida relativa y pérdida media sin él: graphstate_indep_qiskit_19 (37 %); 1,5 %
+- Modelo completo: circuito con mayor pérdida relativa y pérdida media sin él: qwalk-noancilla_indep_qiskit_3 (2 450 %); 2,7 %
+
+## Capítulo 4. Regla de desempate, semilla 42 (conjunto de prueba)
+
+- Modelo original: circuitos con empate en la puntuación máxima: 0 de 77
+- Modelo Qiskit: circuitos con empate en la puntuación máxima: 10 de 77
+- Modelo Qiskit + Elide: circuitos con empate en la puntuación máxima: 0 de 77
+- Modelo completo: circuitos con empate en la puntuación máxima: 0 de 77
+- Circuitos en los que varias configuraciones Z0 empatan en el mínimo de CNOT al final de init: 76 de 77; en 43 de ellos esas configuraciones dan circuitos finales distintos
+- Total de CNOT finales al elegir entre esas configuraciones: menos pases (regla) / media / más pases: 31 734 / 32 931 / 33 994
+- Mejor y peor elección posible entre esas configuraciones (total): 30 928 y 34 890
+- Nivel 3 en los mismos circuitos: 35 969
 
 ## Capítulo 4. Una familia fuera, semilla 42
 
-- Circuitos evaluados: 371
-- Modelo original: 18,1 % menos que el nivel 3; V/E/D 97 / 136 / 138; p = 0,212
-- Modelo Qiskit: 18,2 % menos que el nivel 3; V/E/D 97 / 147 / 127; p = 0,547
-- Modelo Qiskit + Elide: 25,7 % menos que el nivel 3; V/E/D 127 / 183 / 61; p = < 0,001
-- Modelo completo: 20,7 % menos que el nivel 3; V/E/D 127 / 160 / 84; p = < 0,001
+- Circuitos evaluados: 349
+- Opción fija Z0: −11,3 % frente al nivel 3 (mediana +0,0 %); V/E/D 67 / 154 / 128; p = 0,004; sin variacionales +8,6 %, V/E/D 31 / 152 / 128, p = < 0,001
+- Opción fija Z0 + E0: −15,3 % frente al nivel 3 (mediana +0,0 %); V/E/D 76 / 202 / 71; p = 0,095; sin variacionales +3,7 %, V/E/D 40 / 200 / 71, p = < 0,001
+- Modelo original: −10,3 % frente al nivel 3 (mediana +0,0 %); V/E/D 77 / 142 / 130; p = 0,005; sin variacionales +9,9 %, V/E/D 41 / 140 / 130, p = < 0,001
+- Modelo Qiskit: −11,7 % frente al nivel 3 (mediana +0,0 %); V/E/D 80 / 142 / 127; p = 0,028; sin variacionales +8,1 %, V/E/D 44 / 140 / 127, p = < 0,001
+- Modelo Qiskit + Elide: −16,3 % frente al nivel 3 (mediana +0,0 %); V/E/D 100 / 176 / 73; p = 0,003; sin variacionales +2,4 %, V/E/D 64 / 174 / 73, p = 0,190
+- Modelo completo: −15,2 % frente al nivel 3 (mediana +0,0 %); V/E/D 101 / 159 / 89; p = 0,100; sin variacionales +3,8 %, V/E/D 65 / 157 / 89, p = 0,005
+- Oráculo completo en la validación dejando una familia fuera: −22,1 %; sin variacionales −4,7 %
 
-## Capítulo 4. Comparación pareada entre modelos, semilla 42 (Tabla 4.4)
+## Capítulo 4. Comparación pareada entre modelos, semilla 42 (Tabla 4.5)
 
 
-| Comparación | V/E/D prueba | p prueba | Totales prueba | V/E/D una familia fuera | p una familia fuera | Totales una familia fuera |
-|---|---|---|---|---|---|---|
-| Modelo Qiskit frente a Modelo original | 20 / 52 / 6 | < 0,001 | 31 394 frente a 33 769 (−7,0 %) | 73 / 243 / 55 | 0,741 | 128 492 frente a 128 550 (−0,0 %) |
-| Modelo Qiskit + Elide frente a Modelo Qiskit | 19 / 53 / 6 | 0,004 | 30 238 frente a 31 394 (−3,7 %) | 108 / 244 / 19 | < 0,001 | 116 631 frente a 128 492 (−9,2 %) |
-| Modelo completo frente a Modelo original | 31 / 39 / 8 | < 0,001 | 30 207 frente a 33 769 (−10,5 %) | 127 / 201 / 43 | < 0,001 | 124 563 frente a 128 550 (−3,1 %) |
-| Modelo completo frente a Modelo Qiskit | 24 / 45 / 9 | 0,004 | 30 207 frente a 31 394 (−3,8 %) | 118 / 227 / 26 | < 0,001 | 124 563 frente a 128 492 (−3,1 %) |
-| Modelo completo frente a Modelo Qiskit + Elide | 10 / 60 / 8 | 0,632 | 30 207 frente a 30 238 (−0,1 %) | 33 / 296 / 42 | 0,281 | 124 563 frente a 116 631 (+6,8 %) |
+| Comparación | V/E/D prueba | p prueba | Totales prueba | Sin variacionales prueba | V/E/D una familia fuera | p una familia fuera | Totales una familia fuera | Sin variacionales una familia fuera |
+|---|---|---|---|---|---|---|---|---|
+| Qiskit frente a original | 16 / 57 / 4 | 0,002 | 31 081 frente a 32 457 (−4,2 %) | −4,3 %, 16 / 51 / 4, p = 0,002 | 85 / 215 / 49 | 0,015 | 126 420 frente a 128 464 (−1,6 %) | −1,6 %, 85 / 177 / 49, p = 0,015 |
+| Qiskit + Elide frente a Qiskit | 21 / 51 / 5 | 0,009 | 30 095 frente a 31 081 (−3,2 %) | −3,2 %, 21 / 45 / 5, p = 0,009 | 105 / 221 / 23 | < 0,001 | 119 813 frente a 126 420 (−5,2 %) | −5,3 %, 105 / 183 / 23, p = < 0,001 |
+| Completo frente a original | 29 / 42 / 6 | < 0,001 | 30 203 frente a 32 457 (−6,9 %) | −7,0 %, 29 / 36 / 6, p = < 0,001 | 116 / 192 / 41 | < 0,001 | 121 411 frente a 128 464 (−5,5 %) | −5,5 %, 116 / 154 / 41, p = < 0,001 |
+| Completo frente a Qiskit | 23 / 46 / 8 | 0,032 | 30 203 frente a 31 081 (−2,8 %) | −2,8 %, 23 / 40 / 8, p = 0,032 | 110 / 203 / 36 | < 0,001 | 121 411 frente a 126 420 (−4,0 %) | −4,0 %, 110 / 165 / 36, p = < 0,001 |
+| Completo frente a Qiskit + Elide | 8 / 60 / 9 | 0,570 | 30 203 frente a 30 095 (+0,4 %) | +0,4 %, 8 / 54 / 9, p = 0,570 | 25 / 290 / 34 | 0,099 | 121 411 frente a 119 813 (+1,3 %) | +1,3 %, 25 / 252 / 34, p = 0,099 |
+| Original frente a opción fija Z0 | 20 / 48 / 9 | 0,330 | 32 457 frente a 32 135 (+1,0 %) | +1,0 %, 20 / 42 / 9, p = 0,330 | 52 / 244 / 53 | 0,251 | 128 464 frente a 126 969 (+1,2 %) | +1,2 %, 52 / 206 / 53, p = 0,251 |
+| Qiskit frente a opción fija Z0 | 28 / 41 / 8 | 0,001 | 31 081 frente a 32 135 (−3,3 %) | −3,3 %, 28 / 35 / 8, p = 0,001 | 83 / 220 / 46 | 0,060 | 126 420 frente a 126 969 (−0,4 %) | −0,4 %, 83 / 182 / 46, p = 0,060 |
+| Qiskit + Elide frente a opción fija Z0 + E0 | 17 / 54 / 6 | 0,020 | 30 095 frente a 30 880 (−2,5 %) | −2,6 %, 17 / 48 / 6, p = 0,020 | 46 / 268 / 35 | 0,053 | 119 813 frente a 121 312 (−1,2 %) | −1,2 %, 46 / 230 / 35, p = 0,053 |
+| Completo frente a opción fija Z0 + E0 | 19 / 51 / 7 | 0,028 | 30 203 frente a 30 880 (−2,2 %) | −2,2 %, 19 / 45 / 7, p = 0,028 | 46 / 262 / 41 | 0,426 | 121 411 frente a 121 312 (+0,1 %) | +0,1 %, 46 / 224 / 41, p = 0,426 |
 
-- Mejora del modelo Qiskit sobre el original en el total de CNOT (prueba): 7,0 %
+- Mejora del modelo Qiskit sobre el original en el total de CNOT (prueba): 4,2 %
 
 ## Capítulo 4. Elecciones ZX del modelo completo frente al modelo Qiskit + Elide, semilla 42
 
-- Prueba: elige ZX en 13; mejora 5, iguala 4, empeora 4; balance 63 CNOT; ahorro 186; pérdida 123; familias de los aciertos: {'dj': 2, 'graphstate': 1, 'qwalk-noancilla': 1, 'qwalk-v-chain': 1}
-- Una familia fuera: elige ZX en 53; mejora 19, iguala 25, empeora 9; balance −3 817 CNOT; ahorro 1 385; pérdida 5 202; familias de los aciertos: {'qwalk-v-chain': 7, 'dj': 2, 'pricingput': 2, 'pricingcall': 2, 'qwalk-noancilla': 2, 'random': 2, 'groundstate_medium': 1, 'groundstate_large': 1}
+- Prueba: elige ZX en 24; mejora 4, iguala 17, empeora 3; balance 18 CNOT; ahorro 140; pérdida 122; familias de los aciertos: {'dj': 3, 'qwalk-v-chain': 1}
+- Una familia fuera: elige ZX en 50; mejora 12, iguala 29, empeora 9; balance −272 CNOT; ahorro 282; pérdida 554; familias de los aciertos: {'graphstate': 3, 'qwalk-v-chain': 3, 'pricingcall': 2, 'grover-v-chain': 1, 'grover-noancilla': 1, 'pricingput': 1, 'qwalk-noancilla': 1}
 
-## Capítulo 4. Modelo completo frente a Qiskit + Elide por familia, una familia fuera (Tabla 4.5)
+## Capítulo 4. Modelo completo frente a Qiskit + Elide por familia, una familia fuera (Tabla 4.6)
 
 
 | Familia | N | ZX | CNOT Q+E | CNOT completo | Dif. | V / D |
 |---|---|---|---|---|---|---|
-| dj | 19 | 3 | 482 | 486 | +0,8 % | 6 / 6 |
-| graphstate | 18 | 1 | 406 | 415 | +2,2 % | 0 / 2 |
-| groundstate_large | 1 | 1 | 695 | 366 | −47,3 % | 1 / 0 |
-| groundstate_medium | 1 | 1 | 483 | 259 | −46,4 % | 1 / 0 |
-| grover-noancilla | 5 | 2 | 4 188 | 4 237 | +1,2 % | 0 / 2 |
-| grover-v-chain | 5 | 1 | 3 147 | 8 200 | +160,6 % | 0 / 2 |
-| portfoliovqe | 16 | 0 | 9 836 | 13 679 | +39,1 % | 3 / 12 |
-| pricingcall | 8 | 2 | 4 303 | 4 250 | −1,2 % | 4 / 2 |
-| pricingput | 8 | 3 | 4 550 | 4 418 | −2,9 % | 3 / 0 |
-| qftentangled | 19 | 2 | 5 807 | 5 885 | +1,3 % | 0 / 5 |
-| qnn | 19 | 0 | 12 173 | 12 462 | +2,4 % | 0 / 1 |
-| qwalk-noancilla | 4 | 2 | 2 518 | 2 438 | −3,2 % | 2 / 0 |
-| qwalk-v-chain | 9 | 9 | 17 456 | 16 933 | −3,0 % | 7 / 2 |
-| random | 19 | 4 | 14 560 | 14 508 | −0,4 % | 6 / 8 |
+| dj | 19 | 0 | 480 | 481 | +0,2 % | 3 / 2 |
+| graphstate | 18 | 3 | 425 | 406 | −4,5 % | 4 / 2 |
+| groundstate_large | 1 | 1 | 695 | 936 | +34,7 % | 0 / 1 |
+| grover-noancilla | 4 | 2 | 4 248 | 4 231 | −0,4 % | 1 / 1 |
+| grover-v-chain | 4 | 3 | 3 081 | 3 250 | +5,5 % | 1 / 2 |
+| portfoliovqe | 16 | 0 | 13 679 | 13 657 | −0,2 % | 1 / 0 |
+| pricingcall | 8 | 2 | 4 408 | 4 389 | −0,4 % | 2 / 3 |
+| pricingput | 8 | 3 | 4 478 | 4 468 | −0,2 % | 2 / 1 |
+| qft | 18 | 0 | 5 478 | 5 479 | +0,0 % | 0 / 1 |
+| qftentangled | 19 | 0 | 5 806 | 5 807 | +0,0 % | 2 / 1 |
+| qnn | 19 | 0 | 12 127 | 13 485 | +11,2 % | 1 / 11 |
+| qpeexact | 19 | 4 | 5 504 | 5 510 | +0,1 % | 0 / 2 |
+| qwalk-noancilla | 4 | 1 | 2 503 | 2 480 | −0,9 % | 1 / 0 |
+| qwalk-v-chain | 8 | 5 | 17 405 | 17 356 | −0,3 % | 3 / 2 |
+| random | 19 | 0 | 14 538 | 14 518 | −0,1 % | 4 / 5 |
 
-- Familias con resultados distintos / iguales: 14 / 15
-- Familias en las que el completo reduce / aumenta el total: 7 / 7
-- portfoliovqe: dos circuitos con más CNOT de más y su suma: portfoliovqe_indep_qiskit_18, portfoliovqe_indep_qiskit_16: 1 481
-- Mayor pérdida: circuito, opción elegida por el completo y CNOT del circuito de entrada (Z0 y opción): grover-v-chain_indep_qiskit_9, Z1, 1 272 y 1 824
-- Mayor pérdida: CNOT finales del completo y del Qiskit + Elide, y diferencia: 7 054, 2 035 y 5 019
-- Diferencia del total con y sin ese circuito: +6,8 % y +2,5 %
+- Familias con resultados distintos / iguales: 15 / 14
+- Familias en las que el completo reduce / aumenta el total: 8 / 7
+- portfoliovqe: dos circuitos con más CNOT de más y su suma: portfoliovqe_indep_qiskit_10, portfoliovqe_indep_qiskit_11: 0
+- Mayor pérdida: circuito, opción elegida por el completo y CNOT del circuito de entrada (Z0 y opción): qnn_indep_qiskit_19, Z0, 702 y 702
+- Mayor pérdida: CNOT finales del completo y del Qiskit + Elide, y diferencia: 1 752, 1 417 y 335
+- Diferencia del total con y sin ese circuito: +1,3 % y +1,1 %
 
 ## Capítulo 4. Profundidad del circuito final, semilla 42
 
-- Prueba, Modelo original: 36 989 frente a 35 890 (+3,1 %); V/E/D 16 / 23 / 39; p = 0,027
-- Prueba, Modelo Qiskit: 33 199 frente a 35 890 (−7,5 %); V/E/D 18 / 27 / 33; p = 0,423
-- Prueba, Modelo Qiskit + Elide: 31 946 frente a 35 890 (−11,0 %); V/E/D 27 / 26 / 25; p = 0,163
-- Prueba, Modelo completo: 31 645 frente a 35 890 (−11,8 %); V/E/D 30 / 23 / 25; p = 0,098
-- Una familia fuera, Modelo original: 132 820 frente a 141 157 (−5,9 %); V/E/D 112 / 106 / 153; p = 0,558
-- Una familia fuera, Modelo Qiskit: 139 059 frente a 141 157 (−1,5 %); V/E/D 98 / 115 / 158; p = 0,030
-- Una familia fuera, Modelo Qiskit + Elide: 119 396 frente a 141 157 (−15,4 %); V/E/D 133 / 122 / 116; p = < 0,001
-- Una familia fuera, Modelo completo: 128 748 frente a 141 157 (−8,8 %); V/E/D 148 / 87 / 136; p = 0,008
+- Prueba, Modelo original: 33 938 frente a 34 838 (−2,6 %); V/E/D 16 / 19 / 42; p = 0,030
+- Prueba, Modelo Qiskit: 32 783 frente a 34 838 (−5,9 %); V/E/D 21 / 22 / 34; p = 0,433
+- Prueba, Modelo Qiskit + Elide: 32 042 frente a 34 838 (−8,0 %); V/E/D 24 / 26 / 27; p = 0,412
+- Prueba, Modelo completo: 31 889 frente a 34 838 (−8,5 %); V/E/D 31 / 15 / 31; p = 0,313
+- Una familia fuera, Modelo original: 133 317 frente a 133 374 (−0,0 %); V/E/D 92 / 117 / 140; p = 0,033
+- Una familia fuera, Modelo Qiskit: 135 483 frente a 133 374 (+1,6 %); V/E/D 87 / 99 / 163; p = < 0,001
+- Una familia fuera, Modelo Qiskit + Elide: 125 860 frente a 133 374 (−5,6 %); V/E/D 111 / 103 / 135; p = 0,609
+- Una familia fuera, Modelo completo: 124 571 frente a 133 374 (−6,6 %); V/E/D 123 / 92 / 134; p = 0,352
 
 ## Capítulo 4. SHAP del modelo completo, semilla 42
 
 
 | Variable | Valor SHAP medio absoluto |
 |---|---|
-| opt_z1 | 0,122 |
-| opt_z2 | 0,073 |
-| CollectLinearFunctions | 0,044 |
-| RemoveResetInZeroState | 0,041 |
-| CollectCliffords | 0,033 |
-| TemplateOptimization | 0,029 |
-| cx_in | 0,025 |
-| zx_hadamard_frac | 0,020 |
-| zx_edges_per_spider | 0,019 |
-| opt_elide | 0,018 |
-| zx_spiders_per_qubit | 0,012 |
-| parallelism | 0,011 |
+| opt_z1 | 0,192 |
+| ContractIdleWiresInControlFlow | 0,126 |
+| opt_z2 | 0,049 |
+| TemplateOptimization | 0,049 |
+| cx_in | 0,048 |
+| CollectCliffords | 0,043 |
+| opt_elide | 0,030 |
+| liveness | 0,022 |
+| zx_edges_per_spider | 0,020 |
+| CollectLinearFunctions | 0,019 |
+| zx_hadamard_frac | 0,017 |
+| cp | 0,016 |
 
 
 ## Capítulo 4. Valoración: parte de la reducción del oráculo que obtiene cada modelo
 
-- Modelo original: prueba 58,1 %; una familia fuera 72,9 %
-- Modelo Qiskit: prueba 90,1 %; una familia fuera 73,0 %
-- Modelo Qiskit + Elide: prueba 93,7 %; una familia fuera 94,2 %
-- Modelo completo: prueba 91,6 %; una familia fuera 72,5 %
+- Modelo original: prueba 65,4 %; una familia fuera 56,8 %
+- Modelo Qiskit: prueba 91,1 %; una familia fuera 64,7 %
+- Modelo Qiskit + Elide: prueba 93,0 %; una familia fuera 78,6 %
+- Modelo completo: prueba 88,2 %; una familia fuera 69,0 %
 
-## Capítulo 4. Cinco semillas (Tabla 4.6)
+## Capítulo 4. Cinco semillas (Tabla 4.7)
 
 
-| Modelo | Media prueba | Rango prueba | Signif. prueba | Media una familia fuera | Rango una familia fuera | Signif. una familia fuera |
-|---|---|---|---|---|---|---|
-| Modelo original | 12,0 % | 11,0–15,5 | 1 de 5 | 19,4 % | 18,1–20,8 | 0 de 5 |
-| Modelo Qiskit | 17,7 % | 17,5–18,2 | 0 de 5 | 18,7 % | 18,2–19,4 | 0 de 5 |
-| Modelo Qiskit + Elide | 20,6 % | 20,5–20,7 | 5 de 5 | 23,8 % | 22,3–25,7 | 5 de 5 |
-| Modelo completo | 20,8 % | 20,6–21,0 | 5 de 5 | 22,4 % | 20,7–23,6 | 5 de 5 |
+| Método | Media prueba | Rango prueba | Sin variacionales prueba | Signif. prueba | Media una familia fuera | Rango una familia fuera | Sin variacionales una familia fuera | Signif. una familia fuera |
+|---|---|---|---|---|---|---|---|---|
+| Opción fija Z0 | 10,7 % | 10,7–10,7 | -4,8 % (-4,8–-4,8) | 0 de 5 | 11,3 % | 11,3–11,3 | -8,6 % (-8,6–-8,6) | 5 de 5 |
+| Opción fija Z0 + E0 | 14,1 % | 14,1–14,1 | -0,7 % (-0,7–-0,7) | 0 de 5 | 15,3 % | 15,3–15,3 | -3,7 % (-3,7–-3,7) | 0 de 5 |
+| Modelo original | 8,8 % | 5,5–10,0 | -7,0 % (-10,9–-5,6) | 1 de 5 | 10,9 % | 9,3–13,6 | -9,1 % (-11,2–-5,9) | 3 de 5 |
+| Modelo Qiskit | 13,2 % | 12,8–13,6 | -1,8 % (-2,3–-1,3) | 0 de 5 | 11,3 % | 10,5–11,9 | -8,6 % (-9,6–-8,0) | 5 de 5 |
+| Modelo Qiskit + Elide | 16,3 % | 15,9–16,4 | 1,8 % (1,4–2,0) | 5 de 5 | 16,5 % | 15,4–18,1 | -2,2 % (-3,6–-0,2) | 3 de 5 |
+| Modelo completo | 13,5 % | 2,8–16,3 | -1,5 % (-14,1–1,9) | 5 de 5 | 14,5 % | 12,1–17,0 | -4,7 % (-7,7–-1,6) | 3 de 5 |
 
-- Prueba, completo_vs_qiskit_e: diferencia del total y p por semilla: 42: −0,1 %, V/D 10/8, p = 0,632; 1: −0,6 %, V/D 12/8, p = 0,341; 2: −0,6 %, V/D 10/9, p = 0,673; 3: −0,1 %, V/D 8/9, p = 0,943; 4: −0,0 %, V/D 9/9, p = 0,948
-- Prueba, completo_vs_qiskit: diferencia del total y p por semilla: 42: −3,8 %, V/D 24/9, p = 0,004; 1: −4,2 %, V/D 26/9, p = 0,002; 2: −4,2 %, V/D 26/10, p = 0,003; 3: −3,1 %, V/D 21/14, p = 0,084; 4: −3,6 %, V/D 24/11, p = 0,021
-- Prueba, qiskit_vs_original: diferencia del total y p por semilla: 42: −7,0 %, V/D 20/6, p = < 0,001; 1: −7,4 %, V/D 22/6, p = < 0,001; 2: −7,1 %, V/D 22/8, p = 0,001; 3: −8,1 %, V/D 21/4, p = < 0,001; 4: −2,6 %, V/D 17/6, p = 0,007
-- Una familia fuera, completo_vs_qiskit_e: diferencia del total y p por semilla: 42: +6,8 %, V/D 33/42, p = 0,281; 1: −1,7 %, V/D 37/37, p = 0,439; 2: +5,8 %, V/D 52/52, p = 0,969; 3: −1,0 %, V/D 37/36, p = 0,251; 4: −0,2 %, V/D 42/47, p = 0,846
-- Una familia fuera, completo_vs_qiskit: diferencia del total y p por semilla: 42: −3,1 %, V/D 118/26, p = < 0,001; 1: −5,2 %, V/D 108/26, p = < 0,001; 2: −2,4 %, V/D 121/26, p = < 0,001; 3: −5,9 %, V/D 124/25, p = < 0,001; 4: −6,3 %, V/D 126/32, p = < 0,001
-- Una familia fuera, qiskit_vs_original: diferencia del total y p por semilla: 42: −0,0 %, V/D 73/55, p = 0,741; 1: +0,0 %, V/D 69/64, p = 0,746; 2: +0,1 %, V/D 64/56, p = 0,997; 3: +2,7 %, V/D 35/62, p = < 0,001; 4: +2,1 %, V/D 52/65, p = 0,013
-- Una familia fuera, opción y CNOT finales del modelo completo en grover-v-chain_indep_qiskit_9 por semilla: 42: Z1 (7 054); 1: Z2 (2 145); 2: E1 (7 054); 3: E2 (2 145); 4: E2 (2 145)
+- Prueba, qiskit_vs_original, todos: diferencia del total, V/E/D y p por semilla: 42: −4,2 %, 16 / 57 / 4, p = 0,002; 1: −4,9 %, 23 / 45 / 9, p = 0,005; 2: −3,7 %, 17 / 51 / 9, p = 0,035; 3: −3,6 %, 16 / 53 / 8, p = 0,050; 4: −7,7 %, 22 / 47 / 8, p = 0,002
+- Prueba, qiskit_vs_original, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −4,3 %, 16 / 51 / 4, p = 0,002; 1: −4,9 %, 23 / 39 / 9, p = 0,005; 2: −3,8 %, 17 / 45 / 9, p = 0,035; 3: −3,7 %, 16 / 47 / 8, p = 0,050; 4: −7,8 %, 22 / 41 / 8, p = 0,002
+- Prueba, qiskit_e_vs_qiskit, todos: diferencia del total, V/E/D y p por semilla: 42: −3,2 %, 21 / 51 / 5, p = 0,009; 1: −3,0 %, 21 / 48 / 8, p = 0,017; 2: −3,8 %, 22 / 50 / 5, p = 0,002; 3: −3,7 %, 23 / 50 / 4, p = 0,001; 4: −3,9 %, 22 / 50 / 5, p = 0,002
+- Prueba, qiskit_e_vs_qiskit, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −3,2 %, 21 / 45 / 5, p = 0,009; 1: −3,1 %, 21 / 42 / 8, p = 0,017; 2: −3,8 %, 22 / 44 / 5, p = 0,002; 3: −3,7 %, 23 / 44 / 4, p = 0,001; 4: −3,9 %, 22 / 44 / 5, p = 0,002
+- Prueba, completo_vs_original, todos: diferencia del total, V/E/D y p por semilla: 42: −6,9 %, 29 / 42 / 6, p = < 0,001; 1: −8,0 %, 31 / 39 / 7, p = < 0,001; 2: −7,0 %, 29 / 39 / 9, p = < 0,001; 3: −7,0 %, 30 / 38 / 9, p = < 0,001; 4: +2,8 %, 31 / 37 / 9, p = < 0,001
+- Prueba, completo_vs_original, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −7,0 %, 29 / 36 / 6, p = < 0,001; 1: −8,1 %, 31 / 33 / 7, p = < 0,001; 2: −7,1 %, 29 / 33 / 9, p = < 0,001; 3: −7,1 %, 30 / 32 / 9, p = < 0,001; 4: +2,8 %, 31 / 31 / 9, p = < 0,001
+- Prueba, completo_vs_qiskit, todos: diferencia del total, V/E/D y p por semilla: 42: −2,8 %, 23 / 46 / 8, p = 0,032; 1: −3,3 %, 21 / 48 / 8, p = 0,009; 2: −3,4 %, 21 / 48 / 8, p = 0,015; 3: −3,5 %, 24 / 43 / 10, p = 0,006; 4: +11,4 %, 25 / 40 / 12, p = 0,006
+- Prueba, completo_vs_qiskit, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −2,8 %, 23 / 40 / 8, p = 0,032; 1: −3,3 %, 21 / 42 / 8, p = 0,009; 2: −3,4 %, 21 / 42 / 8, p = 0,015; 3: −3,6 %, 24 / 37 / 10, p = 0,006; 4: +11,5 %, 25 / 34 / 12, p = 0,006
+- Prueba, completo_vs_qiskit_e, todos: diferencia del total, V/E/D y p por semilla: 42: +0,4 %, 8 / 60 / 9, p = 0,570; 1: −0,3 %, 8 / 61 / 8, p = 0,587; 2: +0,4 %, 9 / 59 / 9, p = 0,862; 3: +0,2 %, 6 / 61 / 10, p = 0,379; 4: +16,0 %, 7 / 57 / 13, p = 0,640
+- Prueba, completo_vs_qiskit_e, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: +0,4 %, 8 / 54 / 9, p = 0,570; 1: −0,3 %, 8 / 55 / 8, p = 0,587; 2: +0,4 %, 9 / 53 / 9, p = 0,862; 3: +0,2 %, 6 / 55 / 10, p = 0,379; 4: +16,1 %, 7 / 51 / 13, p = 0,640
+- Prueba, original_vs_fija, todos: diferencia del total, V/E/D y p por semilla: 42: +1,0 %, 20 / 48 / 9, p = 0,330; 1: +2,1 %, 17 / 50 / 10, p = 0,895; 2: +1,0 %, 19 / 47 / 11, p = 0,465; 3: +0,8 %, 22 / 45 / 10, p = 0,270; 4: +5,8 %, 21 / 37 / 19, p = 0,389
+- Prueba, original_vs_fija, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: +1,0 %, 20 / 42 / 9, p = 0,330; 1: +2,1 %, 17 / 44 / 10, p = 0,895; 2: +1,0 %, 19 / 41 / 11, p = 0,465; 3: +0,8 %, 22 / 39 / 10, p = 0,270; 4: +5,9 %, 21 / 31 / 19, p = 0,389
+- Prueba, qiskit_vs_fija, todos: diferencia del total, V/E/D y p por semilla: 42: −3,3 %, 28 / 41 / 8, p = 0,001; 1: −2,9 %, 26 / 42 / 9, p = 0,008; 2: −2,8 %, 25 / 42 / 10, p = 0,013; 3: −2,9 %, 27 / 41 / 9, p = 0,008; 4: −2,4 %, 26 / 40 / 11, p = 0,048
+- Prueba, qiskit_vs_fija, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −3,3 %, 28 / 35 / 8, p = 0,001; 1: −2,9 %, 26 / 36 / 9, p = 0,008; 2: −2,8 %, 25 / 36 / 10, p = 0,013; 3: −2,9 %, 27 / 35 / 9, p = 0,008; 4: −2,4 %, 26 / 34 / 11, p = 0,048
+- Prueba, qiskit_e_vs_fija_e, todos: diferencia del total, V/E/D y p por semilla: 42: −2,5 %, 17 / 54 / 6, p = 0,020; 1: −2,0 %, 16 / 54 / 7, p = 0,057; 2: −2,7 %, 15 / 58 / 4, p = 0,003; 3: −2,7 %, 16 / 57 / 4, p = 0,003; 4: −2,4 %, 18 / 52 / 7, p = 0,032
+- Prueba, qiskit_e_vs_fija_e, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −2,6 %, 17 / 48 / 6, p = 0,020; 1: −2,1 %, 16 / 48 / 7, p = 0,057; 2: −2,7 %, 15 / 52 / 4, p = 0,003; 3: −2,7 %, 16 / 51 / 4, p = 0,003; 4: −2,4 %, 18 / 46 / 7, p = 0,032
+- Prueba, completo_vs_fija_e, todos: diferencia del total, V/E/D y p por semilla: 42: −2,2 %, 19 / 51 / 7, p = 0,028; 1: −2,3 %, 17 / 50 / 10, p = 0,077; 2: −2,3 %, 18 / 50 / 9, p = 0,032; 3: −2,5 %, 15 / 55 / 7, p = 0,019; 4: +13,2 %, 19 / 48 / 10, p = 0,076
+- Prueba, completo_vs_fija_e, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −2,2 %, 19 / 45 / 7, p = 0,028; 1: −2,3 %, 17 / 44 / 10, p = 0,077; 2: −2,3 %, 18 / 44 / 9, p = 0,032; 3: −2,5 %, 15 / 49 / 7, p = 0,019; 4: +13,3 %, 19 / 42 / 10, p = 0,076
+- Una familia fuera, qiskit_vs_original, todos: diferencia del total, V/E/D y p por semilla: 42: −1,6 %, 85 / 215 / 49, p = 0,015; 1: −0,6 %, 74 / 200 / 75, p = 0,677; 2: +2,6 %, 51 / 238 / 60, p = 0,043; 3: −2,2 %, 100 / 203 / 46, p = < 0,001; 4: −0,3 %, 51 / 256 / 42, p = 0,727
+- Una familia fuera, qiskit_vs_original, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −1,6 %, 85 / 177 / 49, p = 0,015; 1: −0,6 %, 74 / 162 / 75, p = 0,677; 2: +2,6 %, 51 / 200 / 60, p = 0,043; 3: −2,2 %, 100 / 165 / 46, p = < 0,001; 4: −0,3 %, 51 / 218 / 42, p = 0,727
+- Una familia fuera, qiskit_e_vs_qiskit, todos: diferencia del total, V/E/D y p por semilla: 42: −5,2 %, 105 / 221 / 23, p = < 0,001; 1: −5,4 %, 113 / 209 / 27, p = < 0,001; 2: −7,7 %, 119 / 197 / 33, p = < 0,001; 3: −5,7 %, 121 / 202 / 26, p = < 0,001; 4: −5,2 %, 115 / 198 / 36, p = < 0,001
+- Una familia fuera, qiskit_e_vs_qiskit, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −5,3 %, 105 / 183 / 23, p = < 0,001; 1: −5,5 %, 113 / 171 / 27, p = < 0,001; 2: −7,8 %, 119 / 159 / 33, p = < 0,001; 3: −5,7 %, 121 / 164 / 26, p = < 0,001; 4: −5,3 %, 115 / 160 / 36, p = < 0,001
+- Una familia fuera, completo_vs_original, todos: diferencia del total, V/E/D y p por semilla: 42: −5,5 %, 116 / 192 / 41, p = < 0,001; 1: −2,4 %, 124 / 161 / 64, p = < 0,001; 2: −4,0 %, 113 / 198 / 38, p = < 0,001; 3: −6,7 %, 131 / 172 / 46, p = < 0,001; 4: −1,4 %, 99 / 199 / 51, p = < 0,001
+- Una familia fuera, completo_vs_original, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −5,5 %, 116 / 154 / 41, p = < 0,001; 1: −2,4 %, 124 / 123 / 64, p = < 0,001; 2: −4,0 %, 113 / 160 / 38, p = < 0,001; 3: −6,7 %, 131 / 134 / 46, p = < 0,001; 4: −1,4 %, 99 / 161 / 51, p = < 0,001
+- Una familia fuera, completo_vs_qiskit, todos: diferencia del total, V/E/D y p por semilla: 42: −4,0 %, 110 / 203 / 36, p = < 0,001; 1: −1,8 %, 113 / 194 / 42, p = < 0,001; 2: −6,4 %, 120 / 204 / 25, p = < 0,001; 3: −4,6 %, 122 / 188 / 39, p = < 0,001; 4: −1,1 %, 112 / 193 / 44, p = < 0,001
+- Una familia fuera, completo_vs_qiskit, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −4,0 %, 110 / 165 / 36, p = < 0,001; 1: −1,8 %, 113 / 156 / 42, p = < 0,001; 2: −6,5 %, 120 / 166 / 25, p = < 0,001; 3: −4,6 %, 122 / 150 / 39, p = < 0,001; 4: −1,1 %, 112 / 155 / 44, p = < 0,001
+- Una familia fuera, completo_vs_qiskit_e, todos: diferencia del total, V/E/D y p por semilla: 42: +1,3 %, 25 / 290 / 34, p = 0,099; 1: +3,9 %, 47 / 251 / 51, p = 0,553; 2: +1,4 %, 51 / 259 / 39, p = 0,625; 3: +1,1 %, 29 / 286 / 34, p = 0,872; 4: +4,3 %, 47 / 262 / 40, p = 0,572
+- Una familia fuera, completo_vs_qiskit_e, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: +1,3 %, 25 / 252 / 34, p = 0,099; 1: +3,9 %, 47 / 213 / 51, p = 0,553; 2: +1,4 %, 51 / 221 / 39, p = 0,625; 3: +1,1 %, 29 / 248 / 34, p = 0,872; 4: +4,4 %, 47 / 224 / 40, p = 0,572
+- Una familia fuera, original_vs_fija, todos: diferencia del total, V/E/D y p por semilla: 42: +1,2 %, 52 / 244 / 53, p = 0,251; 1: +1,6 %, 54 / 248 / 47, p = 0,661; 2: −2,5 %, 92 / 206 / 51, p = 0,002; 3: +2,4 %, 51 / 224 / 74, p = 0,002; 4: −0,3 %, 68 / 229 / 52, p = 0,214
+- Una familia fuera, original_vs_fija, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: +1,2 %, 52 / 206 / 53, p = 0,251; 1: +1,6 %, 54 / 210 / 47, p = 0,661; 2: −2,5 %, 92 / 168 / 51, p = 0,002; 3: +2,4 %, 51 / 186 / 74, p = 0,002; 4: −0,3 %, 68 / 191 / 52, p = 0,214
+- Una familia fuera, qiskit_vs_fija, todos: diferencia del total, V/E/D y p por semilla: 42: −0,4 %, 83 / 220 / 46, p = 0,060; 1: +0,9 %, 81 / 196 / 72, p = 0,465; 2: +0,1 %, 86 / 214 / 49, p = 0,081; 3: +0,1 %, 91 / 202 / 56, p = 0,268; 4: −0,6 %, 85 / 204 / 60, p = 0,345
+- Una familia fuera, qiskit_vs_fija, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −0,4 %, 83 / 182 / 46, p = 0,060; 1: +0,9 %, 81 / 158 / 72, p = 0,465; 2: +0,1 %, 86 / 176 / 49, p = 0,081; 3: +0,1 %, 91 / 164 / 56, p = 0,268; 4: −0,6 %, 85 / 166 / 60, p = 0,345
+- Una familia fuera, qiskit_e_vs_fija_e, todos: diferencia del total, V/E/D y p por semilla: 42: −1,2 %, 46 / 268 / 35, p = 0,053; 1: −0,1 %, 46 / 264 / 39, p = 0,948; 2: −3,3 %, 53 / 262 / 34, p = 0,013; 3: −1,2 %, 53 / 263 / 33, p = 0,015; 4: −1,4 %, 32 / 286 / 31, p = 0,824
+- Una familia fuera, qiskit_e_vs_fija_e, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: −1,2 %, 46 / 230 / 35, p = 0,053; 1: −0,1 %, 46 / 226 / 39, p = 0,948; 2: −3,4 %, 53 / 224 / 34, p = 0,013; 3: −1,2 %, 53 / 225 / 33, p = 0,015; 4: −1,4 %, 32 / 248 / 31, p = 0,824
+- Una familia fuera, completo_vs_fija_e, todos: diferencia del total, V/E/D y p por semilla: 42: +0,1 %, 46 / 262 / 41, p = 0,426; 1: +3,8 %, 53 / 248 / 48, p = 0,746; 2: −2,0 %, 63 / 256 / 30, p = < 0,001; 3: −0,0 %, 59 / 236 / 54, p = 0,466; 4: +2,9 %, 48 / 259 / 42, p = 0,288
+- Una familia fuera, completo_vs_fija_e, sin variacionales: diferencia del total, V/E/D y p por semilla: 42: +0,1 %, 46 / 224 / 41, p = 0,426; 1: +3,8 %, 53 / 210 / 48, p = 0,746; 2: −2,0 %, 63 / 218 / 30, p = < 0,001; 3: −0,0 %, 59 / 198 / 54, p = 0,466; 4: +2,9 %, 48 / 221 / 42, p = 0,288
+- Prueba, semilla 4: circuito con mayor pérdida del modelo completo frente a Qiskit + Elide: grover-v-chain_indep_qiskit_9: completo Z1 config 21, CNOT tras la extracción 1 824 (original 1 272), CNOT finales 7 054; Qiskit + Elide Z0 config 13, CNOT finales 2 035; diferencia +5 019
+- Una familia fuera, opción y CNOT finales del modelo completo en qnn_indep_qiskit_19 por semilla: 42: Z0 (1 752); 1: E0 (1 511); 2: E0 (1 417); 3: Z0 (1 417); 4: Z0 (1 417)
 
 ## Capítulo 4. Valoración: fallos de las opciones ZX
 

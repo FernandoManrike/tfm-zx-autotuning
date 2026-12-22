@@ -26,6 +26,7 @@ PUBLISHED_GATECOUNT_CSV = PUBLISHED_DIR / "evaluation" / "tables" / "per_circuit
 DATA_DIR = ROOT / "datos"
 CIRCUITS_FILE = DATA_DIR / "circuitos.txt"
 EXCLUDED_FILE = DATA_DIR / "excluidos.txt"
+DUPLICATES_FILE = DATA_DIR / "duplicados.csv"  # pares de circuitos idénticos y circuito que se retira
 RETRY_DIR = DATA_DIR / "repeticiones"
 
 RESULTS_DIR = ROOT / "resultados"
@@ -73,5 +74,7 @@ PROVEN_EQUIVALENT = {"equivalent", "equivalent_up_to_global_phase", "equivalent_
 MODEL_SEEDS = (42, 1, 2, 3, 4)
 OPTUNA_TRIALS = 30
 CV_FOLDS = 5
+# Familias variacionales de ángulos aleatorios, que se informan también por separado
+VARIATIONAL_FAMILIES = ("realamprandom", "su2random", "twolocalrandom")
 # Orden de desempate entre opciones con la misma puntuación y configuración
 OPTION_ORDER = {"Z0": 0, "E0": 1, "Z2": 2, "E2": 3, "Z1": 4, "E1": 5}

@@ -15,7 +15,14 @@ direcciones:
 
 Cada uno de los 373 circuitos de MQT Bench evaluados se compila con 372 opciones (6 de preprocesado × 62
 configuraciones de la etapa *init*). Con esos resultados se contrastan las hipótesis del trabajo y se
-entrenan cuatro modelos de ordenación con XGBoost.
+entrenan cuatro modelos de ordenación con XGBoost, que se comparan con los niveles de Qiskit, con dos líneas
+base de opción fija y con los oráculos de cada espacio de opciones.
+
+El conjunto contiene 23 pares de circuitos idénticos (`datos/duplicados.csv`): los 19 de `twolocalrandom`
+coinciden con los de `realamprandom`, los de `grover-v-chain` con 2, 3 y 4 cúbits con los de
+`grover-noancilla`, y el de `qwalk-v-chain` con 3 cúbits con el de `qwalk-noancilla`. Los modelos retiran
+uno de cada par: el que está en el conjunto de entrenamiento si el otro está en el de prueba y, en otro
+caso, el de la familia que va después en orden alfabético.
 
 Los programas de este repositorio producen **todas las cifras, tablas y figuras de la memoria**. Están en
 [`resultados/cifras_memoria.md`](resultados/cifras_memoria.md), ordenadas por capítulo y apartado.
@@ -33,7 +40,8 @@ zxsel/                      Paquete con las funciones comunes
   results.py                Lectura de los resultados y opciones disponibles de cada circuito
 scripts/                    Programas, numerados en el orden en que se ejecutan (véase más abajo)
 tests/                      Pruebas (python -m pytest tests)
-datos/                      Lista de circuitos evaluados y excluidos, y repeticiones de compilaciones fallidas
+datos/                      Circuitos evaluados y excluidos, pares de circuitos idénticos y repeticiones de
+                            compilaciones fallidas
 resultados/
   compilaciones/            Un JSON por circuito: opciones Z0, Z1 y Z2 (186 compilaciones) y referencias
   compilaciones_elide/      Un JSON por circuito: opciones E0, E1 y E2
@@ -81,10 +89,10 @@ El script ejecuta, en este orden:
 |---|---|---|
 | `04_caracteristicas_zx.py` | Características del diagrama ZX y CNOT de entrada de cada opción | `analisis/caracteristicas_zx.csv` |
 | `05_analizar.py` | Verificación, H1, aportación ZX, oráculos, tiempos y fallos | `analisis/*` |
-| `06_entrenar_modelos.py --seed S` | Cuatro modelos: ajuste, prueba, una familia fuera y SHAP | `modelos/semilla_S/*` |
+| `06_entrenar_modelos.py --seed S` | Cuatro modelos y dos líneas base de opción fija: ajuste, prueba, una familia fuera, desempates y SHAP | `modelos/semilla_S/*` |
 | `07_comprobar_fidelidad.py` | Fidelidad de las salidas ZX que QCEC no declaró equivalentes | `comprobaciones/fidelidad.csv` |
 | `08_comprobar_elide.py` | Distribución medida antes y después de `ElidePermutations` | `comprobaciones/elide.csv` |
-| `09_cifras_memoria.py` | Todas las cifras de la memoria y tabla de semillas | `cifras_memoria.md`, `analisis/tabla_semillas.tex` |
+| `09_cifras_memoria.py` | Todas las cifras de la memoria y filas de las Tablas 4.3 a 4.7 | `cifras_memoria.md`, `analisis/tabla_*.tex` |
 | `10_figuras.py` | Figuras de la memoria | `figuras/*.png` |
 
 Todas las semillas están fijadas: la del transpilador, 42; las de Optuna y XGBoost, la que se pasa con
@@ -100,7 +108,7 @@ mv resultados/compilaciones_elide resultados/compilaciones_elide_publicadas
 ```
 
 1. `01_seleccionar_circuitos.py` crea `datos/circuitos.txt` y `datos/excluidos.txt` con los criterios de la
-   memoria.
+   memoria, y `datos/duplicados.csv` con los pares de circuitos idénticos.
 2. `02_ejecutar_circuito.py <circuito>` aplica Z1 y Z2, verifica cada salida con QCEC y compila Z0, Z1 y Z2
    con las 62 configuraciones. Compila también las referencias: niveles 1, 2 y 3 de Qiskit y la
    configuración sin optimización en *init*.
@@ -180,6 +188,13 @@ La primera orden debe ejecutarse antes de fusionar, sobre los resultados sin rep
 
 `resultados/compilaciones_elide/<circuito>.json` tiene el mismo formato, con las opciones E0, E1 y E2 y sin
 referencias. `changed` indica si `ElidePermutations` modifica el circuito; si no lo modifica, no hay filas.
+
+## Versiones
+
+- **1.1.0**: los modelos retiran uno de cada par de circuitos idénticos (77 circuitos de prueba y 272 de
+  entrenamiento); se añaden las líneas base de opción fija, los resultados sin las familias variacionales
+  de ángulos aleatorios, la mediana por circuito y el análisis de la regla de desempate.
+- **1.0.0**: versión de la memoria del 30 de noviembre de 2026.
 
 ## Cita
 

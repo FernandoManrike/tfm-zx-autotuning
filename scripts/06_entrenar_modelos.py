@@ -13,15 +13,27 @@ Modelos (espacio de opciones y etiqueta de entrenamiento):
 * ``qiskit_e``: Z0 y E0, etiqueta = CNOT del circuito final;
 * ``completo``: Z0, Z1, Z2, E0, E1 y E2, etiqueta = CNOT del circuito final.
 
+De cada uno de los 23 pares de circuitos idénticos de ``datos/duplicados.csv``
+se retira un miembro antes de entrenar y evaluar. Como líneas base se usan
+dos opciones fijas, la de menor total de CNOT finales en los circuitos de
+entrenamiento entre las 62 configuraciones Z0 (``fija``) y entre Z0 y E0
+(``fija_e``).
+
 Todos se evalúan por el número de CNOT del circuito final de la opción
 elegida, en el conjunto de prueba de Malkowski et al. (2026) y con validación
-dejando una familia fuera. Para el modelo completo se calculan además los
-valores SHAP sobre el conjunto de prueba.
+dejando una familia fuera (en la que la opción fija se elige con las demás
+familias), en todos los circuitos y sin las familias variacionales de ángulos
+aleatorios, con pruebas de Wilcoxon frente al nivel 3 y entre métodos. Se
+analizan también los empates de la predicción y de la etiqueta del modelo
+original. Para el modelo completo se calculan además los valores SHAP sobre
+el conjunto de prueba.
 
 Salida en ``resultados/modelos/semilla_<s>/``: ``resumen_oe5.json``,
-``eleccion_<modelo>.csv`` (prueba), ``eleccion_lofo_<modelo>.csv`` (una
-familia fuera), ``modelo_<modelo>.json`` (XGBoost), ``shap_completo.csv`` y
-``shap_zx_por_familia.csv``.
+``eleccion_<método>.csv`` (prueba), ``eleccion_lofo_<método>.csv`` (una
+familia fuera), para los cuatro modelos y las dos opciones fijas,
+``modelo_<modelo>.json`` (XGBoost), ``shap_completo.csv`` y
+``shap_zx_por_familia.csv``. Con ``--reanudar`` se continúa desde los puntos
+de control ``parcial_*.json`` de una ejecución interrumpida.
 
 Uso: python scripts/06_entrenar_modelos.py --seed 42
 """
@@ -46,11 +58,13 @@ from zxsel.settings import (
     CIRCUITS_FILE,
     CONFIG_CSV,
     CV_FOLDS,
+    DUPLICATES_FILE,
     EXPLANATORY_CSV,
     MODELS_DIR,
     OPTION_ORDER,
     OPTUNA_TRIALS,
     TEST_CIRCUITS_CSV,
+    VARIATIONAL_FAMILIES,
     ZX_FEATURES_CSV,
 )
 
@@ -62,6 +76,19 @@ MODELS = {
     "qiskit_e": (["Z0", "E0"], "final_cx"),
     "completo": (["Z0", "Z1", "Z2", "E0", "E1", "E2"], "final_cx"),
 }
+# Líneas base de opción fija y espacio en el que se elige la opción
+FIXED_BASELINES = {"fija": ["Z0"], "fija_e": ["Z0", "E0"]}
+COMPARISONS = (
+    ("qiskit", "original"),
+    ("qiskit_e", "qiskit"),
+    ("completo", "original"),
+    ("completo", "qiskit"),
+    ("completo", "qiskit_e"),
+    ("original", "fija"),
+    ("qiskit", "fija"),
+    ("qiskit_e", "fija_e"),
+    ("completo", "fija_e"),
+)
 XGB_BASE = {
     "objective": "rank:ndcg",
     "eval_metric": "ndcg",
@@ -250,8 +277,12 @@ def tune(D: pd.DataFrame, features: list[str], label: str, trials: int, seed: in
 # ---------------------------------------------------------------------------
 # Evaluación
 # ---------------------------------------------------------------------------
-def evaluate(P: pd.DataFrame, C: pd.DataFrame, R: pd.DataFrame, space: list[str]) -> dict:
-    """Compara las opciones elegidas (``P``) con el nivel 3 y con el oráculo del espacio del modelo."""
+def evaluate(P: pd.DataFrame, C: pd.DataFrame, R: pd.DataFrame, space: list[str], subsets: bool = True) -> dict:
+    """Compara las opciones elegidas (``P``) con el nivel 3 y con el oráculo del espacio del modelo.
+
+    Con ``subsets`` añade, en ``sin_variacionales``, las mismas medidas sin los circuitos de las
+    familias variacionales de ángulos aleatorios (realamprandom, su2random y twolocalrandom).
+    """
     idx = P.index
     oracle = R[R["zx"].isin(space)].groupby("circuit")["final_cx"].min().reindex(idx)
     o3 = C.loc[idx, "O3_cx"]
@@ -274,10 +305,13 @@ def evaluate(P: pd.DataFrame, C: pd.DataFrame, R: pd.DataFrame, space: list[str]
     }
     if (cx != o3).any():
         out["wilcoxon_O3_p"] = float(wilcoxon(cx, o3).pvalue)
+    if subsets:
+        rest = [c for c in idx if family(c) not in VARIATIONAL_FAMILIES]
+        out["sin_variacionales"] = evaluate(P.loc[rest], C, R, space, subsets=False)
     return out
 
 
-def paired(a: pd.Series, b: pd.Series) -> dict:
+def paired(a: pd.Series, b: pd.Series, subsets: bool = True) -> dict:
     """Comparación circuito a circuito de dos modelos (victorias, empates y derrotas de ``a``)."""
     b = b.reindex(a.index)
     out = {
@@ -289,7 +323,102 @@ def paired(a: pd.Series, b: pd.Series) -> dict:
     }
     if (a != b).any():
         out["wilcoxon_p"] = float(wilcoxon(a, b).pvalue)
+    if subsets:
+        rest = [c for c in a.index if family(c) not in VARIATIONAL_FAMILIES]
+        out["sin_variacionales"] = paired(a.loc[rest], b, subsets=False)
     return out
+
+
+def fixed_option_ranking(D: pd.DataFrame, circuits: list[str]) -> list[tuple[str, int]]:
+    """Opciones ordenadas por el total de CNOT finales en ``circuits``.
+
+    Solo se ordenan las opciones que terminaron en todos esos circuitos; la primera es la
+    opción fija que elige la línea base.
+    """
+    d = D[D["circuit"].isin(circuits)]
+    totals = d.groupby(["zx", "config"])["final_cx"].agg(["sum", "count"])
+    complete = totals[totals["count"] == len(set(circuits))]
+    ranked = complete.reset_index().sort_values(["sum", "zx", "config"], key=None)
+    return list(zip(ranked["zx"], ranked["config"]))
+
+
+def fixed_option_picks(D: pd.DataFrame, ranking: list[tuple[str, int]], circuits) -> tuple[pd.DataFrame, int]:
+    """Aplica una opción fija a ``circuits``.
+
+    Si la opción no terminó en un circuito, se usa la siguiente de la ordenación. Devuelve las
+    filas elegidas y el número de circuitos en los que hizo falta.
+    """
+    rows, fallbacks = [], 0
+    by_circuit = {c: g.set_index(["zx", "config"]) for c, g in D[D["circuit"].isin(circuits)].groupby("circuit")}
+    for c in sorted(by_circuit):
+        g = by_circuit[c]
+        for k, option in enumerate(ranking):
+            if option in g.index:
+                rows.append(g.loc[option].to_frame().T.assign(circuit=c, zx=option[0], config=option[1]))
+                fallbacks += int(k > 0)
+                break
+    P = pd.concat(rows).set_index("circuit")
+    P["final_cx"] = P["final_cx"].astype(int)
+    P["init_cx"] = P["init_cx"].astype(int)
+    return P, fallbacks
+
+
+def tie_effect(D: pd.DataFrame, score: np.ndarray) -> dict:
+    """Efecto de la regla de desempate: circuitos con empate en la puntuación máxima y alternativas.
+
+    Compara el total de CNOT finales de la regla usada (menos pases) con el de la regla contraria
+    (más pases) y con el valor medio de las opciones empatadas (elección al azar entre ellas).
+    """
+    d = D.assign(score=score)
+    top = d[d["score"] == d.groupby("circuit")["score"].transform("max")]
+    sizes = top.groupby("circuit").size()
+    tied = sizes[sizes > 1].index
+    rule = pick(D, score)["final_cx"]
+    reverse = (
+        top.sort_values(["circuit", "num_passes_total", "config", "opt_order"], ascending=[True, False, False, False])
+        .groupby("circuit")
+        .head(1)
+        .set_index("circuit")["final_cx"]
+    )
+    mean = top.groupby("circuit")["final_cx"].mean()
+    return {
+        "circuits": int(len(sizes)),
+        "tied_circuits": int(len(tied)),
+        "tied_options_median": float(sizes[tied].median()) if len(tied) else 0.0,
+        "tied_options_max": int(sizes.max()),
+        "total_rule": int(rule.sum()),
+        "total_most_passes": int(reverse.sum()),
+        "total_mean_of_tied": float(mean.sum()),
+    }
+
+
+def init_choice_ties(D: pd.DataFrame) -> dict:
+    """Empates en la métrica al final de init, que es la etiqueta del modelo original.
+
+    En cada circuito toma las opciones con el menor número de CNOT al final de init y compara
+    el CNOT final de la elegida con la regla de desempate (menos pases), con la regla contraria
+    (más pases) y con el valor medio de las empatadas.
+    """
+    best = D[D["init_cx"] == D.groupby("circuit")["init_cx"].transform("min")]
+    sizes = best.groupby("circuit").size()
+    rule = pick(best, np.zeros(len(best)))["final_cx"]
+    reverse = (
+        best.sort_values(["circuit", "num_passes_total", "config", "opt_order"], ascending=[True, False, False, False])
+        .groupby("circuit")
+        .head(1)
+        .set_index("circuit")["final_cx"]
+    )
+    spread = best.groupby("circuit")["final_cx"].agg(["min", "max"])
+    return {
+        "circuits": int(len(sizes)),
+        "tied_circuits": int((sizes > 1).sum()),
+        "tied_circuits_final_varies": int(((sizes > 1) & (spread["max"] > spread["min"])).sum()),
+        "total_rule": int(rule.sum()),
+        "total_most_passes": int(reverse.sum()),
+        "total_mean_of_tied": float(best.groupby("circuit")["final_cx"].mean().sum()),
+        "total_best_of_tied": int(spread["min"].sum()),
+        "total_worst_of_tied": int(spread["max"].sum()),
+    }
 
 
 def shap_importance(model: xgb.XGBRanker, D: pd.DataFrame, features: list[str], out_dir: Path) -> None:
@@ -334,12 +463,16 @@ def main() -> None:
     out_dir = args.salida or MODELS_DIR / f"semilla_{args.seed}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    R, C, features = build_dataset(read_circuit_list(args.circuitos), pd.read_csv(args.caracteristicas_zx))
+    removed = set(pd.read_csv(DUPLICATES_FILE)["removed"])
+    circuits_all = [c for c in read_circuit_list(args.circuitos) if c not in removed]
+    R, C, features = build_dataset(circuits_all, pd.read_csv(args.caracteristicas_zx))
     test_ids = set(pd.read_csv(TEST_CIRCUITS_CSV)["circuit_id"])
     circuits = R["circuit"].unique()
     test = [c for c in circuits if c in test_ids]
     train = [c for c in circuits if c not in test_ids]
     summary = {
+        "duplicates_removed": len(removed),
+        "duplicates_removed_from_test": len(removed & test_ids),
         "circuits": int(len(circuits)),
         "train": len(train),
         "test": len(test),
@@ -365,7 +498,8 @@ def main() -> None:
         tuned = tune(Dtr, feats, label, args.trials, args.seed)
         rel = relevance(Dtr[label].to_numpy(float), Dtr["circuit"].to_numpy(), tuned["levels"])
         model = fit(tuned["params"], Dtr[feats].to_numpy(float), rel, Dtr["circuit"].to_numpy())
-        P = pick(Dte, model.predict(Dte[feats].to_numpy(float)))
+        score_test = model.predict(Dte[feats].to_numpy(float))
+        P = pick(Dte, score_test)
         result = {
             "space": space,
             "label": label,
@@ -375,6 +509,7 @@ def main() -> None:
             "levels": tuned["levels"],
             "params": tuned["params"],
             "test": evaluate(P, C, R, space),
+            "tie_test": tie_effect(Dte, score_test),
         }
         P[["zx", "config", "final_cx", "init_cx"]].to_csv(out_dir / f"eleccion_{name}.csv")
         picks_test[name] = P["final_cx"]
@@ -390,15 +525,46 @@ def main() -> None:
         checkpoint.write_text(json.dumps(result, default=float))
         print(name, json.dumps(result["test"]), json.dumps(result.get("lofo", {})), flush=True)
 
+    # Líneas base de opción fija: la opción con menos CNOT finales en total en los circuitos de
+    # entrenamiento (en la validación dejando una familia fuera, en las demás familias).
+    summary["fixed"] = {}
+    for name, space in FIXED_BASELINES.items():
+        D = R[R["zx"].isin(space)].reset_index(drop=True)
+        ranking = fixed_option_ranking(D, train)
+        P, fallbacks = fixed_option_picks(D, ranking, test)
+        P[["zx", "config", "final_cx", "init_cx"]].to_csv(out_dir / f"eleccion_{name}.csv")
+        result = {
+            "space": space,
+            "option": list(ranking[0]),
+            "test": evaluate(P, C, R, space),
+            "test_fallbacks": fallbacks,
+        }
+        picks_test[name] = P["final_cx"]
+        if not args.no_lofo:
+            families = D["circuit"].map(family)
+            lofo_picks, lofo_options, lofo_fallbacks = [], {}, 0
+            for fam in sorted(families.unique()):
+                held_out = sorted(D.loc[families == fam, "circuit"].unique())
+                rank_fam = fixed_option_ranking(D, sorted(D.loc[families != fam, "circuit"].unique()))
+                P_fam, fb = fixed_option_picks(D, rank_fam, held_out)
+                lofo_picks.append(P_fam)
+                lofo_options[fam] = list(rank_fam[0])
+                lofo_fallbacks += fb
+            PL = pd.concat(lofo_picks)
+            PL[["zx", "config", "final_cx"]].to_csv(out_dir / f"eleccion_lofo_{name}.csv")
+            result.update(lofo=evaluate(PL, C, R, space), lofo_options=lofo_options, lofo_fallbacks=lofo_fallbacks)
+            picks_lofo[name] = PL["final_cx"]
+        summary["fixed"][name] = result
+        print(name, json.dumps(result["test"]), flush=True)
+
     comparisons = {}
     for set_name, picks in (("test", picks_test), ("lofo", picks_lofo)):
-        if "completo" in picks:
-            for other in ("original", "qiskit", "qiskit_e"):
-                if other in picks:
-                    comparisons[f"{set_name}:completo_vs_{other}"] = paired(picks["completo"], picks[other])
-        if "qiskit" in picks and "original" in picks:
-            comparisons[f"{set_name}:qiskit_vs_original"] = paired(picks["qiskit"], picks["original"])
+        for a, b in COMPARISONS:
+            if a in picks and b in picks:
+                comparisons[f"{set_name}:{a}_vs_{b}"] = paired(picks[a], picks[b])
     summary["comparisons"] = comparisons
+    z0_test = R[(R["zx"] == "Z0") & R["circuit"].isin(test)].reset_index(drop=True)
+    summary["init_choice_ties_test"] = init_choice_ties(z0_test)
     test_refs = C.loc[test]
     summary["refs_test"] = {k: int(test_refs[f"{k}_cx"].sum()) for k in ("O1", "O2", "O3", "noinit")}
     (out_dir / "resumen_oe5.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False, default=float))

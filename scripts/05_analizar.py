@@ -43,7 +43,7 @@ from scipy.stats import spearmanr, wilcoxon
 
 from zxsel.circuits import family, read_circuit_list
 from zxsel.results import load_elide_run, load_run, option_rows
-from zxsel.settings import ANALYSIS_DIR, CIRCUITS_FILE, PROVEN_EQUIVALENT, PUBLISHED_GATECOUNT_CSV
+from zxsel.settings import ANALYSIS_DIR, CIRCUITS_FILE, PROVEN_EQUIVALENT, PUBLISHED_GATECOUNT_CSV, VARIATIONAL_FAMILIES
 
 N_CONFIGS = 62
 
@@ -353,6 +353,19 @@ def totals(D: pd.DataFrame, C: pd.DataFrame) -> dict:
     out["ALL_gain_over_ZE_pct"] = round(100 * (1 - out["ALL"] / out["ZE"]), 2)
     out["losses_Z0_families"] = D.loc[D["Z0"] > D["O3"], "family"].value_counts().to_dict()
     out["losses_ZE_families"] = D.loc[D["ZE"] > D["O3"], "family"].value_counts().to_dict()
+    # Mediana por circuito de la reducción frente al nivel 3 y totales sin las familias
+    # variacionales de ángulos aleatorios.
+    per_circuit = D.set_index("circuit")[["family", "O3", "Z0", "ZE", "ZX", "ALL"]].join(
+        C.set_index("circuit")[["noinit_cx", "O1_cx", "O2_cx"]].rename(columns=lambda k: k[:-3])
+    )
+    rest = per_circuit[~per_circuit["family"].isin(VARIATIONAL_FAMILIES)]
+    out["circuits_sin_variacionales"] = int(len(rest))
+    for k in ("noinit", "O1", "O2", "O3", "Z0", "ZE", "ZX", "ALL"):
+        valid = per_circuit["O3"] > 0
+        reduction = 1 - per_circuit.loc[valid, k] / per_circuit.loc[valid, "O3"]
+        out[f"{k}_median_reduction_O3_pct"] = round(100 * float(reduction.median()), 2)
+        out[f"{k}_sin_variacionales"] = int(rest[k].sum())
+        out[f"{k}_sin_variacionales_vs_O3_pct"] = round(100 * (rest[k].sum() - rest["O3"].sum()) / rest["O3"].sum(), 2)
     return out
 
 

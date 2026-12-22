@@ -8,7 +8,8 @@ familia, profundidad, variabilidad entre semillas...) y escribe:
 
 * ``resultados/cifras_memoria.md``: cada cifra de la memoria, ordenada por
   capítulo y apartado, con el redondeo con el que aparece en el texto;
-* ``resultados/analisis/tabla_semillas.tex``: filas de la tabla de las cinco semillas.
+* ``resultados/analisis/tabla_*.tex``: filas de las Tablas 4.3 a 4.7 de la memoria (totales,
+  modelos, comparaciones pareadas, desglose por familia y cinco semillas).
 
 Uso: python scripts/09_cifras_memoria.py
 """
@@ -24,7 +25,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 from zxsel.circuits import family, read_circuit_list
-from zxsel.results import load_elide_run, load_run
+from zxsel.results import load_elide_run, load_run, option_rows
 from zxsel.settings import (
     ANALYSIS_DIR,
     BASELINES_CSV,
@@ -46,13 +47,12 @@ MODEL_NAMES = {
     "qiskit_e": "Modelo Qiskit + Elide",
     "completo": "Modelo completo",
 }
-PAIRS = (
-    ("qiskit", "original"),
-    ("qiskit_e", "qiskit"),
-    ("completo", "original"),
-    ("completo", "qiskit"),
-    ("completo", "qiskit_e"),
-)
+MODEL_SPACES = {
+    "original": ("Z0",),
+    "qiskit": ("Z0",),
+    "qiskit_e": ("Z0", "E0"),
+    "completo": ("Z0", "Z1", "Z2", "E0", "E1", "E2"),
+}
 VARIATIONAL = ("realamprandom", "su2random", "twolocalrandom")
 QFT_FAMILIES = ("qft", "qftentangled", "qpeexact", "qpeinexact", "ae")
 ZX_CHOICES = ("Z1", "Z2", "E1", "E2")
@@ -228,7 +228,7 @@ def section_evaluated(rep: Report, ds: dict, summary: dict) -> None:
 
 
 def section_verification(rep: Report, summary: dict, ds: dict, fid: pd.DataFrame) -> None:
-    rep.section("Capítulo 4. Fiabilidad de la etapa ZX (Tabla 4.1)")
+    rep.section("Capítulo 4. Fiabilidad de la etapa ZX (Tabla 4.2)")
     labels = [
         ("equivalent", "Equivalente"),
         ("equivalent_up_to_global_phase", "Equivalente salvo fase global"),
@@ -381,7 +381,7 @@ def section_zx(
 
 
 def section_totals(rep: Report, totals: dict, annex: pd.DataFrame) -> None:
-    rep.section("Capítulo 4. ElidePermutations y margen frente a Qiskit (Tabla 4.2)")
+    rep.section("Capítulo 4. ElidePermutations y margen frente a Qiskit (Tabla 4.3)")
     rows = []
     for key, label in (
         ("O1", "Nivel 1 de Qiskit"),
@@ -393,10 +393,18 @@ def section_totals(rep: Report, totals: dict, annex: pd.DataFrame) -> None:
         ("ZE", "Oráculo Z0 + E0 (124 opciones)"),
         ("ALL", "Oráculo completo (372 opciones)"),
     ):
-        diff = "--" if key == "O3" else signed_pct(totals[f"{key}_vs_O3_pct"])
+        o3 = key == "O3"
+        diff = "--" if o3 else signed_pct(totals[f"{key}_vs_O3_pct"])
+        median = "--" if o3 else signed_pct(-totals[f"{key}_median_reduction_O3_pct"])
+        rest = integer(totals[f"{key}_sin_variacionales"])
+        rest_diff = "--" if o3 else signed_pct(totals[f"{key}_sin_variacionales_vs_O3_pct"])
         w = wtl(*totals[f"{key}_WTL_O3"]) if f"{key}_WTL_O3" in totals else "--"
-        rows.append([label, integer(totals[key]), diff, w])
-    rep.table(["Método", "CNOT totales", "Dif. nivel 3", "V / E / D"], rows)
+        rows.append([label, integer(totals[key]), diff, median, rest, rest_diff, w])
+    rep.table(
+        ["Método", "CNOT totales", "Dif. nivel 3", "Mediana por circuito", "Sin variacionales", "Dif.", "V / E / D"],
+        rows,
+    )
+    rep.item("Circuitos sin las familias variacionales", totals["circuits_sin_variacionales"])
     lz0 = totals["losses_Z0_families"]
     rep.item(
         "Derrotas del oráculo Z0 frente al nivel 3 en familias con QFT",
@@ -427,59 +435,166 @@ def model_reduction_vs_oracle(m: dict) -> float:
 
 
 def section_models(rep: Report, oe5: dict, model_dir: Path, features_csv: Path) -> None:
-    rep.section("Capítulo 4. Modelos de ordenación, semilla 42 (Tabla 4.3)")
+    rep.section("Capítulo 4. Modelos de ordenación y líneas base, semilla 42 (Tabla 4.4)")
+    rep.item(
+        "Circuitos de los modelos / de prueba / de entrenamiento", f"{oe5['circuits']} / {oe5['test']} / {oe5['train']}"
+    )
+    rep.item(
+        "Circuitos duplicados retirados / de ellos del conjunto de prueba",
+        f"{oe5['duplicates_removed']} / {oe5['duplicates_removed_from_test']}",
+    )
+    kept = len(read_circuit_list(CIRCUITS_FILE)) - oe5["duplicates_removed"]
+    rep.item("Circuitos tras retirar los duplicados / fuera del conjunto de prueba", f"{kept} / {kept - oe5['test']}")
     refs = oe5["refs_test"]
+    test_circuits = choices(model_dir, "completo", False)["circuit"]
+    rest_circuits = [c for c in test_circuits if family(c) not in VARIATIONAL]
+    refs_rest = {k: sum(load_run(c)["refs"][k]["final_cx"] for c in rest_circuits) for k in ("O1", "O2", "O3")}
     rows = [
         [
             f"Nivel {k[1]} de Qiskit",
             integer(refs[k]),
             "--" if k == "O3" else signed_pct(100 * (refs[k] - refs["O3"]) / refs["O3"]),
+            "--",
+            f"{integer(refs_rest[k])} frente a {integer(refs_rest['O3'])}"
+            + ("" if k == "O3" else f" ({signed_pct(100 * (refs_rest[k] - refs_rest['O3']) / refs_rest['O3'])})"),
         ]
-        + ["--"] * 4
+        + ["--"] * 5
         for k in ("O1", "O2", "O3")
     ]
-    for name, label in MODEL_NAMES.items():
-        t = oe5["models"][name]["test"]
-        rows.append(
-            [
-                label,
-                integer(t["cx_total"]),
-                signed_pct(-t["vs_O3_total_pct"]),
-                wtl(t["wins_O3"], t["ties_O3"], t["losses_O3"]),
-                pvalue(t["wilcoxon_O3_p"]),
-                pct(100 * t["top1_acc"]),
-                pct(t["regret_mean_pct"]),
-            ]
+
+    def row(label: str, t: dict) -> list:
+        r = t["sin_variacionales"]
+        return [
+            label,
+            integer(t["cx_total"]),
+            signed_pct(-t["vs_O3_total_pct"]),
+            signed_pct(-t["vs_O3_median_pct"]),
+            f"{integer(r['cx_total'])} frente a {integer(r['O3_total'])} ({signed_pct(-r['vs_O3_total_pct'])})",
+            wtl(t["wins_O3"], t["ties_O3"], t["losses_O3"]),
+            pvalue(t["wilcoxon_O3_p"]) if "wilcoxon_O3_p" in t else "--",
+            f"{wtl(r['wins_O3'], r['ties_O3'], r['losses_O3'])}; p = {pvalue(r.get('wilcoxon_O3_p', 1.0))}",
+            pct(100 * t["top1_acc"]),
+            pct(t["regret_mean_pct"]),
+        ]
+
+    for name, label in FIXED_NAMES.items():
+        f = oe5["fixed"][name]
+        rows.append(row(label, f["test"]))
+        rep.item(
+            f"{label}: opción elegida en entrenamiento y circuitos de prueba en los que no terminó",
+            f"{f['option'][0]} con la configuración {f['option'][1]}; {f['test_fallbacks']}",
         )
+        rep.item(
+            f"{label}: opciones elegidas en la validación dejando una familia fuera",
+            f"{counts(pd.Series([f'{z}/{c}' for z, c in f['lofo_options'].values()]))}; "
+            f"circuitos en los que no terminó: {f['lofo_fallbacks']}",
+        )
+    for name, label in MODEL_NAMES.items():
+        rows.append(row(label, oe5["models"][name]["test"]))
     t = oe5["models"]["completo"]["test"]
+    r = t["sin_variacionales"]
     rows.append(
-        ["Oráculo completo", integer(t["oracle_total"]), signed_pct(-100 * (1 - t["oracle_total"] / t["O3_total"]))]
-        + ["--"] * 4
+        [
+            "Oráculo completo",
+            integer(t["oracle_total"]),
+            signed_pct(-100 * (1 - t["oracle_total"] / t["O3_total"])),
+            "--",
+            f"{integer(r['oracle_total'])} ({signed_pct(-100 * (1 - r['oracle_total'] / r['O3_total']))})",
+        ]
+        + ["--"] * 5
     )
-    rep.table(["Método", "CNOT", "Dif. nivel 3", "V / E / D", "p", "Exactitud", "Pérdida"], rows)
+    rep.table(
+        [
+            "Método",
+            "CNOT",
+            "Dif. nivel 3",
+            "Mediana por circuito",
+            "Sin variacionales",
+            "V / E / D",
+            "p",
+            "Sin variacionales V/E/D y p",
+            "Exactitud",
+            "Pérdida",
+        ],
+        rows,
+    )
+    rep.item("Circuitos de prueba sin las familias variacionales", r["n"])
+    rep.item(
+        "Circuitos de la validación dejando una familia fuera sin las familias variacionales",
+        oe5["models"]["completo"]["lofo"]["sin_variacionales"]["n"],
+    )
+    for name, label in MODEL_NAMES.items():
+        d = choices(model_dir, name, False)
+        space = MODEL_SPACES[name]
+        oracle = pd.Series({c: min(x["final_cx"] for x in option_rows(c) if x["zx"] in space) for c in d.circuit})
+        rel = (d.set_index("circuit")["final_cx"] - oracle) / oracle.where(oracle > 0)
+        worst = rel.idxmax()
+        rep.item(
+            f"{label}: circuito con mayor pérdida relativa y pérdida media sin él",
+            f"{worst} ({pct(100 * rel[worst], 0)}); {pct(100 * rel.drop(worst).mean())}",
+        )
+
+    rep.section("Capítulo 4. Regla de desempate, semilla 42 (conjunto de prueba)")
+    for name, label in MODEL_NAMES.items():
+        ties = oe5["models"][name].get("tie_test")
+        if ties:
+            rep.item(
+                f"{label}: circuitos con empate en la puntuación máxima",
+                f"{ties['tied_circuits']} de {ties['circuits']}",
+            )
+    ic = oe5["init_choice_ties_test"]
+    rep.item(
+        "Circuitos en los que varias configuraciones Z0 empatan en el mínimo de CNOT al final de init",
+        f"{ic['tied_circuits']} de {ic['circuits']}; en {ic['tied_circuits_final_varies']} de ellos esas "
+        "configuraciones dan circuitos finales distintos",
+    )
+    rep.item(
+        "Total de CNOT finales al elegir entre esas configuraciones: menos pases (regla) / media / más pases",
+        f"{integer(ic['total_rule'])} / {integer(ic['total_mean_of_tied'])} / {integer(ic['total_most_passes'])}",
+    )
+    rep.item(
+        "Mejor y peor elección posible entre esas configuraciones (total)",
+        f"{integer(ic['total_best_of_tied'])} y {integer(ic['total_worst_of_tied'])}",
+    )
+    rep.item("Nivel 3 en los mismos circuitos", integer(oe5["refs_test"]["O3"]))
 
     rep.section("Capítulo 4. Una familia fuera, semilla 42")
     rep.item("Circuitos evaluados", oe5["models"]["completo"]["lofo"]["n"])
-    for name, label in MODEL_NAMES.items():
-        lo = oe5["models"][name]["lofo"]
-        rep.item(
-            label,
-            f"{pct(lo['vs_O3_total_pct'])} menos que el nivel 3; V/E/D "
-            f"{wtl(lo['wins_O3'], lo['ties_O3'], lo['losses_O3'])}; p = {pvalue(lo['wilcoxon_O3_p'])}",
-        )
+    for kind, names in (("fixed", FIXED_NAMES), ("models", MODEL_NAMES)):
+        for name, label in names.items():
+            lo = oe5[kind][name]["lofo"]
+            r = lo["sin_variacionales"]
+            rep.item(
+                label,
+                f"{signed_pct(-lo['vs_O3_total_pct'])} frente al nivel 3 "
+                f"(mediana {signed_pct(-lo['vs_O3_median_pct'])}); "
+                f"V/E/D {wtl(lo['wins_O3'], lo['ties_O3'], lo['losses_O3'])}; "
+                f"p = {pvalue(lo.get('wilcoxon_O3_p', 1.0))}; "
+                f"sin variacionales {signed_pct(-r['vs_O3_total_pct'])}, "
+                f"V/E/D {wtl(r['wins_O3'], r['ties_O3'], r['losses_O3'])}, "
+                f"p = {pvalue(r.get('wilcoxon_O3_p', 1.0))}",
+            )
+    lo = oe5["models"]["completo"]["lofo"]
+    rep.item(
+        "Oráculo completo en la validación dejando una familia fuera",
+        f"{signed_pct(-100 * (1 - lo['oracle_total'] / lo['O3_total']))}; sin variacionales "
+        f"{signed_pct(-100 * (1 - lo['sin_variacionales']['oracle_total'] / lo['sin_variacionales']['O3_total']))}",
+    )
 
-    rep.section("Capítulo 4. Comparación pareada entre modelos, semilla 42 (Tabla 4.4)")
+    rep.section("Capítulo 4. Comparación pareada entre modelos, semilla 42 (Tabla 4.5)")
     rows = []
-    for a, b in PAIRS:
-        row = [f"{MODEL_NAMES[a]} frente a {MODEL_NAMES[b]}"]
-        for lofo in (False, True):
-            m = choices(model_dir, a, lofo).merge(choices(model_dir, b, lofo), on="circuit")
-            x, y = m["final_cx_x"], m["final_cx_y"]
-            p = wilcoxon(x, y).pvalue if (x != y).any() else 1.0
+    for key, label in PAIR_LABELS.items():
+        row = [label]
+        for part in ("test", "lofo"):
+            c = oe5["comparisons"][f"{part}:{key}"]
+            r = c["sin_variacionales"]
             row += [
-                wtl((x < y).sum(), (x == y).sum(), (x > y).sum()),
-                pvalue(p),
-                f"{integer(x.sum())} frente a {integer(y.sum())} ({signed_pct(100 * (x.sum() - y.sum()) / y.sum())})",
+                wtl(c["wins"], c["ties"], c["losses"]),
+                pvalue(c.get("wilcoxon_p", 1.0)),
+                f"{integer(c['total_a'])} frente a {integer(c['total_b'])} "
+                f"({signed_pct(100 * (c['total_a'] - c['total_b']) / c['total_b'])})",
+                f"{signed_pct(100 * (r['total_a'] - r['total_b']) / r['total_b'])}, "
+                f"{wtl(r['wins'], r['ties'], r['losses'])}, p = {pvalue(r.get('wilcoxon_p', 1.0))}",
             ]
         rows.append(row)
     rep.table(
@@ -488,9 +603,11 @@ def section_models(rep: Report, oe5: dict, model_dir: Path, features_csv: Path) 
             "V/E/D prueba",
             "p prueba",
             "Totales prueba",
+            "Sin variacionales prueba",
             "V/E/D una familia fuera",
             "p una familia fuera",
             "Totales una familia fuera",
+            "Sin variacionales una familia fuera",
         ],
         rows,
     )
@@ -514,7 +631,7 @@ def section_models(rep: Report, oe5: dict, model_dir: Path, features_csv: Path) 
             f"familias de los aciertos: {hits}",
         )
 
-    rep.section("Capítulo 4. Modelo completo frente a Qiskit + Elide por familia, una familia fuera (Tabla 4.5)")
+    rep.section("Capítulo 4. Modelo completo frente a Qiskit + Elide por familia, una familia fuera (Tabla 4.6)")
     m = choices(model_dir, "completo", True).merge(
         choices(model_dir, "qiskit_e", True), on="circuit", suffixes=("_c", "_e")
     )
@@ -603,48 +720,251 @@ def section_models(rep: Report, oe5: dict, model_dir: Path, features_csv: Path) 
         )
 
 
-def section_seeds(rep: Report, seeds: dict[int, dict], dirs: dict[int, Path], analysis_dir: Path) -> None:
-    rep.section("Capítulo 4. Cinco semillas (Tabla 4.6)")
-    rows, latex = [], []
-    for name, label in MODEL_NAMES.items():
-        row, tex = [label], [label]
+def section_seeds(rep: Report, seeds: dict[int, dict], dirs: dict[int, Path], features_csv: Path) -> None:
+    rep.section("Capítulo 4. Cinco semillas (Tabla 4.7)")
+    groups = [(n, t, "fixed") for n, t in FIXED_NAMES.items()] + [(n, t, "models") for n, t in MODEL_NAMES.items()]
+    rows = []
+    for name, label, kind in groups:
+        row = [label]
         for part in ("test", "lofo"):
-            v = np.array([seeds[s]["models"][name][part]["vs_O3_total_pct"] for s in seeds])
-            significant = sum(seeds[s]["models"][name][part]["wilcoxon_O3_p"] < 0.05 for s in seeds)
-            row += [pct(v.mean()), f"{num(v.min())}–{num(v.max())}", f"{significant} de {len(seeds)}"]
-            tex += [f"{num(v.mean())}\\,\\%", f"{num(v.min())}--{num(v.max())}", f"{significant} de {len(seeds)}"]
+            v = np.array([seeds[s][kind][name][part]["vs_O3_total_pct"] for s in seeds])
+            vr = np.array([seeds[s][kind][name][part]["sin_variacionales"]["vs_O3_total_pct"] for s in seeds])
+            significant = sum(seeds[s][kind][name][part].get("wilcoxon_O3_p", 1.0) < 0.05 for s in seeds)
+            row += [
+                pct(v.mean()),
+                f"{num(v.min())}–{num(v.max())}",
+                f"{pct(vr.mean())} ({num(vr.min())}–{num(vr.max())})",
+                f"{significant} de {len(seeds)}",
+            ]
         rows.append(row)
-        latex.append("      " + " & ".join(tex) + " \\\\")
     rep.table(
         [
-            "Modelo",
+            "Método",
             "Media prueba",
             "Rango prueba",
+            "Sin variacionales prueba",
             "Signif. prueba",
             "Media una familia fuera",
             "Rango una familia fuera",
+            "Sin variacionales una familia fuera",
             "Signif. una familia fuera",
         ],
         rows,
     )
-    (analysis_dir / "tabla_semillas.tex").write_text("\n".join(latex) + "\n")
+    keys = [k.split(":", 1)[1] for k in seeds[42]["comparisons"] if k.startswith("test:")]
     for part, label in (("test", "Prueba"), ("lofo", "Una familia fuera")):
-        for key in ("completo_vs_qiskit_e", "completo_vs_qiskit", "qiskit_vs_original"):
+        for key in keys:
             c = {s: seeds[s]["comparisons"][f"{part}:{key}"] for s in seeds}
-            rep.item(
-                f"{label}, {key}: diferencia del total y p por semilla",
-                "; ".join(
-                    f"{s}: {signed_pct(100 * (x['total_a'] - x['total_b']) / x['total_b'])}, "
-                    f"V/D {x['wins']}/{x['losses']}, p = {pvalue(x['wilcoxon_p'])}"
-                    for s, x in c.items()
-                ),
-            )
-    worst = "grover-v-chain_indep_qiskit_9"
+            for scope, get in (("todos", lambda x: x), ("sin variacionales", lambda x: x["sin_variacionales"])):
+                rep.item(
+                    f"{label}, {key}, {scope}: diferencia del total, V/E/D y p por semilla",
+                    "; ".join(
+                        f"{s}: {signed_pct(100 * (get(x)['total_a'] - get(x)['total_b']) / get(x)['total_b'])}, "
+                        f"{wtl(get(x)['wins'], get(x)['ties'], get(x)['losses'])}, "
+                        f"p = {pvalue(get(x).get('wilcoxon_p', 1.0))}"
+                        for s, x in c.items()
+                    ),
+                )
+    # Prueba: semilla con menor reducción del modelo completo y circuito que más pierde frente a Qiskit + Elide
+    low = min(seeds, key=lambda s: seeds[s]["models"]["completo"]["test"]["vs_O3_total_pct"])
+    t = choices(dirs[low], "completo", False).merge(choices(dirs[low], "qiskit_e", False), on="circuit")
+    w = t.assign(diff=t["final_cx_x"] - t["final_cx_y"]).sort_values("diff", ascending=False).iloc[0]
+    feats = pd.read_csv(features_csv).set_index("circuit")
+    rep.item(
+        f"Prueba, semilla {low}: circuito con mayor pérdida del modelo completo frente a Qiskit + Elide",
+        f"{w.circuit}: completo {w.zx_x} config {w.config_x}, CNOT tras la extracción "
+        f"{integer(feats.loc[w.circuit, 'cx_in_' + w.zx_x])} (original {integer(feats.loc[w.circuit, 'cx_in_Z0'])}), "
+        f"CNOT finales {integer(w.final_cx_x)}; Qiskit + Elide {w.zx_y} config {w.config_y}, "
+        f"CNOT finales {integer(w.final_cx_y)}; diferencia +{integer(w['diff'])}",
+    )
+    m = choices(dirs[42], "completo", True).merge(choices(dirs[42], "qiskit_e", True), on="circuit")
+    worst = m.assign(diff=m["final_cx_x"] - m["final_cx_y"]).sort_values("diff", ascending=False).iloc[0].circuit
     picks = {s: choices(dirs[s], "completo", True).set_index("circuit").loc[worst] for s in seeds}
     rep.item(
         f"Una familia fuera, opción y CNOT finales del modelo completo en {worst} por semilla",
         "; ".join(f"{s}: {p.zx} ({integer(p.final_cx)})" for s, p in picks.items()),
     )
+
+
+# ---------------------------------------------------------------------------
+# Filas de las tablas de la memoria en LaTeX
+# ---------------------------------------------------------------------------
+def tex_int(value: float) -> str:
+    return f"{int(round(value)):,}".replace(",", "\\,")
+
+
+def tex_num(value: float, decimals: int = 1) -> str:
+    return f"{value:.{decimals}f}".replace(".", ",")
+
+
+def tex_pct(value: float, decimals: int = 1) -> str:
+    return f"{tex_num(value, decimals)}\\,\\%"
+
+
+def tex_signed(value: float, decimals: int = 1) -> str:
+    text = tex_num(abs(value), decimals)
+    if text.strip("0,") == "":
+        return f"{text}\\,\\%"
+    return ("+" if value > 0 else "$-$") + f"{text}\\,\\%"
+
+
+def tex_p(p: float) -> str:
+    return "$<$0,001" if p < 0.001 else tex_num(p, 3)
+
+
+def tex_rows(rows: list[list[str]]) -> str:
+    return "\n".join("      " + " & ".join(r) + " \\\\" for r in rows) + "\n"
+
+
+FIXED_NAMES = {"fija": "Opción fija Z0", "fija_e": "Opción fija Z0 + E0"}
+PAIR_LABELS = {
+    "qiskit_vs_original": "Qiskit frente a original",
+    "qiskit_e_vs_qiskit": "Qiskit + Elide frente a Qiskit",
+    "completo_vs_original": "Completo frente a original",
+    "completo_vs_qiskit": "Completo frente a Qiskit",
+    "completo_vs_qiskit_e": "Completo frente a Qiskit + Elide",
+    "original_vs_fija": "Original frente a opción fija Z0",
+    "qiskit_vs_fija": "Qiskit frente a opción fija Z0",
+    "qiskit_e_vs_fija_e": "Qiskit + Elide frente a opción fija Z0 + E0",
+    "completo_vs_fija_e": "Completo frente a opción fija Z0 + E0",
+}
+
+
+def latex_tables(totals: dict, oe5: dict, seeds: dict[int, dict], model_dir: Path, out_dir: Path) -> None:
+    """Escribe las filas de las Tablas 4.3 a 4.7 de la memoria."""
+    # Tabla 4.3: totales de los 373 circuitos
+    labels = (
+        ("O1", "Nivel 1 de Qiskit"),
+        ("O2", "Nivel 2 de Qiskit"),
+        ("O3", "Nivel 3 de Qiskit"),
+        ("noinit", "Sin optimización en \\textit{init}"),
+        ("Z0", "Oráculo Z0 (62)"),
+        ("ZX", "Oráculo Z0 + Z1 + Z2 (186)"),
+        ("ZE", "Oráculo Z0 + E0 (124)"),
+        ("ALL", "Oráculo completo (372)"),
+    )
+    rows = []
+    for key, label in labels:
+        o3 = key == "O3"
+        rows.append(
+            [
+                label,
+                tex_int(totals[key]),
+                "--" if o3 else tex_signed(totals[f"{key}_vs_O3_pct"]),
+                "--" if o3 else tex_signed(-totals[f"{key}_median_reduction_O3_pct"]),
+                tex_int(totals[f"{key}_sin_variacionales"]),
+                "--" if o3 else tex_signed(totals[f"{key}_sin_variacionales_vs_O3_pct"]),
+                " / ".join(map(str, totals[f"{key}_WTL_O3"])) if f"{key}_WTL_O3" in totals else "--",
+            ]
+        )
+    (out_dir / "tabla_totales.tex").write_text(tex_rows(rows))
+
+    # Tabla 4.4: modelos y líneas base en el conjunto de prueba
+    refs = oe5["refs_test"]
+    test_circuits = choices(model_dir, "completo", False)["circuit"]
+    rest_circuits = [c for c in test_circuits if family(c) not in VARIATIONAL]
+    refs_rest = {k: sum(load_run(c)["refs"][k]["final_cx"] for c in rest_circuits) for k in ("O1", "O2", "O3")}
+
+    def method_row(label: str, t: dict) -> list[str]:
+        rest = t["sin_variacionales"]
+        return [
+            label,
+            tex_int(t["cx_total"]),
+            tex_signed(-t["vs_O3_total_pct"]),
+            tex_signed(-t["vs_O3_median_pct"]),
+            tex_signed(-rest["vs_O3_total_pct"]),
+            f"{t['wins_O3']} / {t['ties_O3']} / {t['losses_O3']}",
+            tex_p(t["wilcoxon_O3_p"]) if "wilcoxon_O3_p" in t else "--",
+            tex_pct(100 * t["top1_acc"]),
+            tex_pct(t["regret_mean_pct"]),
+        ]
+
+    test = oe5["models"]["completo"]["test"]
+    rest_o3 = test["sin_variacionales"]["O3_total"]
+    rows = []
+    for k in ("O1", "O2", "O3"):
+        rows.append(
+            [
+                f"Nivel {k[1]} de Qiskit",
+                tex_int(refs[k]),
+                "--" if k == "O3" else tex_signed(100 * (refs[k] - refs["O3"]) / refs["O3"]),
+                "--",
+                "--" if k == "O3" else tex_signed(100 * (refs_rest[k] - rest_o3) / rest_o3),
+            ]
+            + ["--"] * 4
+        )
+    for name, label in FIXED_NAMES.items():
+        rows.append(method_row(label, oe5["fixed"][name]["test"]))
+    for name, label in MODEL_NAMES.items():
+        rows.append(method_row(label, oe5["models"][name]["test"]))
+    rest_oracle = test["sin_variacionales"]["oracle_total"]
+    rows.append(
+        [
+            "Oráculo completo",
+            tex_int(test["oracle_total"]),
+            tex_signed(-100 * (1 - test["oracle_total"] / test["O3_total"])),
+            "--",
+            tex_signed(-100 * (1 - rest_oracle / rest_o3)),
+        ]
+        + ["--"] * 4
+    )
+    (out_dir / "tabla_modelos.tex").write_text(tex_rows(rows))
+
+    # Tabla 4.5: comparaciones pareadas
+    rows = []
+    for key, label in PAIR_LABELS.items():
+        row = [label]
+        for part in ("test", "lofo"):
+            c = oe5["comparisons"][f"{part}:{key}"]
+            row += [f"{c['wins']} / {c['ties']} / {c['losses']}", tex_p(c.get("wilcoxon_p", 1.0))]
+        rows.append(row)
+    (out_dir / "tabla_pares.tex").write_text(tex_rows(rows))
+
+    # Tabla 4.6: modelo completo frente a Qiskit + Elide por familia (una familia fuera)
+    m = choices(model_dir, "completo", True).merge(
+        choices(model_dir, "qiskit_e", True), on="circuit", suffixes=("_c", "_e")
+    )
+    m["family"] = m["circuit"].map(family)
+    m["zx"] = m["zx_c"].isin(ZX_CHOICES)
+    g = m.groupby("family").agg(
+        n=("circuit", "size"), zx=("zx", "sum"), cnot_e=("final_cx_e", "sum"), cnot_c=("final_cx_c", "sum")
+    )
+    g["wins"] = m.assign(w=m["final_cx_c"] < m["final_cx_e"]).groupby("family")["w"].sum()
+    g["losses"] = m.assign(w=m["final_cx_c"] > m["final_cx_e"]).groupby("family")["w"].sum()
+    differing = g[(g["wins"] + g["losses"]) > 0]
+    rows = [
+        [
+            "\\texttt{" + f.replace("_", "\\_") + "}",
+            str(int(r.n)),
+            str(int(r.zx)),
+            tex_int(r.cnot_e),
+            tex_int(r.cnot_c),
+            tex_signed(100 * (r.cnot_c - r.cnot_e) / r.cnot_e),
+            f"{int(r.wins)} / {int(r.losses)}",
+        ]
+        for f, r in differing.iterrows()
+    ]
+    (out_dir / "tabla_lofofam.tex").write_text(tex_rows(rows))
+
+    # Tabla 4.7: cinco semillas (diferencia frente al nivel 3: negativa si el método usa menos CNOT)
+    def cell(x: np.ndarray) -> str:
+        if round(x.min(), 1) == round(x.max(), 1):
+            return tex_signed(x.mean())
+        low, high = (tex_num(v).replace("-", "$-$") for v in (x.min(), x.max()))
+        return f"{tex_signed(x.mean())} ({low} a {high})"
+
+    groups = [(n, t, "fixed") for n, t in FIXED_NAMES.items()] + [(n, t, "models") for n, t in MODEL_NAMES.items()]
+    for part, suffix in (("test", "prueba"), ("lofo", "lofo")):
+        rows = []
+        for name, label, kind in groups:
+            res = [seeds[s][kind][name][part] for s in seeds]
+            v = -np.array([r["vs_O3_total_pct"] for r in res])
+            vr = -np.array([r["sin_variacionales"]["vs_O3_total_pct"] for r in res])
+            significant = sum(r.get("wilcoxon_O3_p", 1.0) < 0.05 for r in res)
+            significant_r = sum(r["sin_variacionales"].get("wilcoxon_O3_p", 1.0) < 0.05 for r in res)
+            n = len(res)
+            rows.append([label, cell(v), f"{significant} de {n}", cell(vr), f"{significant_r} de {n}"])
+        (out_dir / f"tabla_semillas_{suffix}.tex").write_text(tex_rows(rows))
 
 
 def main() -> None:
@@ -683,7 +1003,8 @@ def main() -> None:
     )
     section_totals(rep, totals, annex)
     section_models(rep, oe5, dirs[42], an / "caracteristicas_zx.csv")
-    section_seeds(rep, seeds, dirs, an)
+    section_seeds(rep, seeds, dirs, an / "caracteristicas_zx.csv")
+    latex_tables(totals, oe5, seeds, dirs[42], an)
 
     rep.section("Capítulo 4. Valoración: fallos de las opciones ZX")
     zx_failed = dataset["failed_by_option"].get("Z1", 0) + dataset["failed_by_option"].get("Z2", 0)

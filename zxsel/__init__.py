@@ -7,4 +7,4 @@ ElidePermutations de Qiskit y la medición del circuito final tras el
 enrutamiento a un grafo heavy-hex.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

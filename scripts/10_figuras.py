@@ -4,7 +4,8 @@
 * ``figura_arquitectura.png``: arquitectura del programa principal (capítulo 4);
 * ``figura_h1.png``: correlación de Spearman y exceso de CNOT al elegir en init (H1);
 * ``figura_zx_familias.png``: reducción media de CNOT por familia al añadir las opciones ZX;
-* ``figura_modelos.png``: reducción del total de CNOT de cada modelo frente al nivel 3 (semilla 42);
+* ``figura_modelos.png``: reducción del total de CNOT de cada modelo y de las líneas base de opción fija frente
+  al nivel 3, con todos los circuitos y sin las familias variacionales (semilla 42);
 * ``figura_shap.png``: variables más influyentes del modelo completo según SHAP (semilla 42).
 
 Uso: python scripts/10_figuras.py
@@ -225,29 +226,51 @@ def figure_zx_families(families: pd.DataFrame, path: Path) -> None:
 
 def figure_models(summary: dict, path: Path) -> None:
     names = [
-        ("original", "Original\n(init, Qiskit)"),
-        ("qiskit", "Qiskit\n(final)"),
-        ("qiskit_e", "Qiskit + Elide\n(final)"),
-        ("completo", "Completo\n(con ZX)"),
+        ("fixed", "fija", "Opción fija\nZ0"),
+        ("fixed", "fija_e", "Opción fija\nZ0 + E0"),
+        ("models", "original", "Original\n(init)"),
+        ("models", "qiskit", "Qiskit\n(final)"),
+        ("models", "qiskit_e", "Qiskit + Elide\n(final)"),
+        ("models", "completo", "Completo\n(con ZX)"),
     ]
-    fig, axs = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
-    for ax, (part, title) in zip(
-        axs, (("test", "a) Conjunto de prueba (78 circuitos)"), ("lofo", "b) Una familia fuera (371 circuitos)"))
-    ):
-        values = [summary["models"][m][part]["vs_O3_total_pct"] for m, _ in names]
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+    x = np.arange(len(names))
+    width = 0.38
+    low, high = 0.0, 0.0
+    for ax, part, title in zip(axs, ("test", "lofo"), ("a) Conjunto de prueba", "b) Una familia fuera")):
         full = summary["models"]["completo"][part]
-        oracle = 100 * (1 - full["oracle_total"] / full["O3_total"])
-        ax.bar(range(4), values, color=[LIGHT_GREY, BLUE, BLUE, BLUE])
-        ax.axhline(
-            oracle, color=ORANGE, ls="--", lw=1.4, label=f"oráculo (372 opciones): {oracle:.1f} %".replace(".", ",")
+        series = (
+            ("todos los circuitos", lambda r: r, BLUE, -width / 2, full["n"]),
+            (
+                "sin las familias variacionales",
+                lambda r: r["sin_variacionales"],
+                ORANGE,
+                width / 2,
+                full["sin_variacionales"]["n"],
+            ),
         )
-        for i, v in enumerate(values):
-            ax.text(i, v + 0.4, f"{v:.1f}".replace(".", ","), ha="center", fontsize=9)
-        ax.set_xticks(range(4), [n for _, n in names], fontsize=8.5)
+        for label, get, color, shift, n in series:
+            values = [get(summary[kind][m][part])["vs_O3_total_pct"] for kind, m, _ in names]
+            low, high = min(low, *values), max(high, *values)
+            ax.bar(x + shift, values, width, color=color, label=f"{label} ({n})")
+            for i, v in enumerate(values):
+                ax.text(
+                    i + shift,
+                    v + (0.4 if v >= 0 else -0.4),
+                    f"{v:.1f}".replace(".", ","),
+                    ha="center",
+                    va="bottom" if v >= 0 else "top",
+                    fontsize=7.5,
+                )
+            oracle = get(full)
+            ax.axhline(100 * (1 - oracle["oracle_total"] / oracle["O3_total"]), color=color, ls="--", lw=1.1)
+        ax.axhline(0, color=LIGHT_GREY, lw=0.8)
+        ax.set_xticks(x, [n for _, _, n in names], fontsize=7.8)
         ax.set_title(title, fontsize=10, loc="left")
         ax.spines[["top", "right"]].set_visible(False)
-        ax.legend(frameon=False, fontsize=8.5, loc="upper left")
-        ax.set_ylim(0, 33)
+        ax.legend(frameon=False, fontsize=8, loc="upper left")
+    for ax in axs:
+        ax.set_ylim(min(low - 3, -3), high + 6)
     axs[0].set_ylabel("Reducción del total de CNOT\nfrente al nivel 3 de Qiskit (%)")
     axs[0].yaxis.set_major_formatter(COMMA)
     plt.tight_layout()
