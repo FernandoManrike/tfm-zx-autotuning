@@ -341,7 +341,7 @@ Generado por `scripts/09_cifras_memoria.py` a partir de `resultados/`. Cada cifr
 
 - Circuitos modificados / simulados (hasta 16 cúbits) / con la misma distribución: 88 / 68 / 68
 
-## Anexo B. Compilaciones repetidas en el primer equipo
+## Anexo C. Compilaciones repetidas en el primer equipo
 
 - Circuitos y compilaciones comparadas / con alguna diferencia: 8 circuitos; 1488 / 8
 - Campos distintos en las compilaciones: {'final_depth': 8}

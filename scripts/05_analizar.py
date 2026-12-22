@@ -13,7 +13,7 @@ Lee los archivos JSON de ``resultados/compilaciones`` y
 * ``circuitos.csv``, ``h1_por_circuito.csv``, ``h1_por_familia.csv``,
   ``mejor_por_circuito.csv``, ``zx_por_familia.csv``, ``anexo_por_circuito.csv``:
   tablas intermedias por circuito y por familia;
-* ``tabla_anexo.tex``: filas de la Tabla A.2 del anexo A.
+* ``tabla_anexo.tex``: filas de la Tabla B.2 del anexo B.
 
 Definiciones (apartado «Análisis de los resultados» de la memoria):
 
@@ -324,7 +324,7 @@ def reproduction_check(R: pd.DataFrame, C: pd.DataFrame) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Espacio completo (372 opciones): oráculos y tabla del anexo A
+# Espacio completo (372 opciones): oráculos y tabla del anexo B
 # ---------------------------------------------------------------------------
 def oracle_table(circuits: list[str], H1: pd.DataFrame) -> pd.DataFrame:
     spaces = {"Z0": {"Z0"}, "ZE": {"Z0", "E0"}, "ZX": {"Z0", "Z1", "Z2"}, "ALL": {"Z0", "Z1", "Z2", "E0", "E1", "E2"}}
@@ -465,7 +465,7 @@ def main() -> None:
     write_json(out_dir / "conjunto.json", dataset)
     write_json(out_dir / "zx_init_final.json", zx_init_versus_final(R, C))
 
-    # Oráculos del espacio completo y tabla del anexo A
+    # Oráculos del espacio completo y tabla del anexo B
     D = oracle_table(circuits, H1)
     D.to_csv(out_dir / "anexo_por_circuito.csv", index=False)
     write_json(out_dir / "totales.json", totals(D, C))

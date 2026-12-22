@@ -145,7 +145,7 @@ python -W ignore scripts/11_comprobar_reproduccion.py $(head -8 datos/repeticion
 
 ## Procedencia de los datos publicados
 
-- **Reparto entre equipos.** Los circuitos se procesaron en dos equipos, descritos en el anexo B de la
+- **Reparto entre equipos.** Los circuitos se procesaron en dos equipos, descritos en el anexo C de la
   memoria. El primero procesó los 269 primeros de `datos/circuitos.txt`, que están ordenados por número
   de CNOT de referencia. El segundo procesó los 104 restantes y la variante con `ElidePermutations` de
   los 373.
@@ -191,6 +191,8 @@ referencias. `changed` indica si `ElidePermutations` modifica el circuito; si no
 
 ## Versiones
 
+- **1.1.1**: actualiza las referencias a los anexos de la memoria, que incorpora como anexo A la declaración de
+  uso de inteligencia artificial; el código y los resultados no cambian.
 - **1.1.0**: los modelos retiran uno de cada par de circuitos idénticos (77 circuitos de prueba y 272 de
   entrenamiento); se añaden las líneas base de opción fija, los resultados sin las familias variacionales
   de ángulos aleatorios, la mediana por circuito y el análisis de la regla de desempate.

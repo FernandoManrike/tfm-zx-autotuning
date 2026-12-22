@@ -1022,7 +1022,7 @@ def main() -> None:
     reproduction = args.comprobaciones / "reproduccion.csv"
     if reproduction.exists():
         r = pd.read_csv(reproduction)
-        rep.section("Anexo B. Compilaciones repetidas en el primer equipo")
+        rep.section("Anexo C. Compilaciones repetidas en el primer equipo")
         rep.item(
             "Circuitos y compilaciones comparadas / con alguna diferencia",
             f"{r['circuit'].nunique()} circuitos; {int(r['compared'].sum())} / {int(r['different'].sum())}",
